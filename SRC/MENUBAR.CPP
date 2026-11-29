@@ -480,6 +480,7 @@ void drawMenuBar() {
         }
         ImGui::Separator();
         if (ImGui::BeginMenu("Workspace appearance")) {
+          if (ImGui::MenuItem("Always with brush outline",NULL,outlineAlways)) {outlineAlways = !outlineAlways; shouldUpdateAll = true;}
           if (ImGui::MenuItem("Show layer shapes",NULL,currentCanvas->layerShapesOn)) {currentCanvas->layerShapesOn = !currentCanvas->layerShapesOn; shouldUpdateAll = true;}
           if (ImGui::MenuItem("Show canvas darkened",NULL,showCanvasDarkened)) {showCanvasDarkened = !showCanvasDarkened; shouldUpdateAll = true;}
           if (ImGui::MenuItem("Show grid",NULL,currentCanvas->gridOn)) {currentCanvas->gridOn = !currentCanvas->gridOn; shouldUpdateAll = true;}

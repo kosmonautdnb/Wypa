@@ -173,6 +173,7 @@ extern Array<Brush *> brushes;
 extern int currentBrush;
 extern bool hardEraser;
 extern int paintMode;
+extern bool outlineAlways;
 
 extern bool subtractiveColors;
 extern bool subtractiveCMYK;

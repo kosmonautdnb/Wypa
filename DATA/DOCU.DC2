@@ -785,6 +785,10 @@
       "This option shows a skin tone mark in the hues." _N_
       "Skin tones reside between hue 20 and hue 30 degrees." _N_
     "}" _N_
+    "Always with brush outline{" _N_
+      "Paints a border around the brush shape even when actually" _N_
+      "painting with it. It's a bit slower by that." _N_
+    "}" _N_
     "Show layer shapes{" _N_
       "The layer size and position is painted as yellow rectangles also" _N_
       "to the screen." _N_
