@@ -1267,6 +1267,9 @@ void drawToolTextView() {
   if (roundButton("Copy from file##DRAWTOOLTEXTUREVIEWTEXTCOPYPASTE",true)) {textToSave = ati->textEditText; textToSaveLength = MAXTEXTEDITTEXT; dialogLoadSave(true,DIALOG_LOADTEXT);} else toolTip("Copy/paste some text from a text file");
   if (roundButton("Save text##DRAWTOOLTEXTUREVIEWTEXTSAVETEXT",true)) {textToSave = ati->textEditText; dialogLoadSave(true,DIALOG_SAVETEXT);} else toolTip("Save this text to a text file");
   if (roundButton("Load UTF8##DRAWTOOLTEXTUREVIEWTEXTLOADUTF8",true)) {textToSave = ati->textEditText; textToSaveLength = MAXTEXTEDITTEXT; dialogLoadSave(true,DIALOG_LOADTEXTUTF8);} else toolTip("Load an UTF8 based text");
+  ImGui::TextColored(ImVec4(unicodePlane == 0 ? 0.f:1.f,0.f,0.f,1.f),"Unicode plane"); ImGui::SameLine(); if (ImGui::InputInt("##DRAWTOOLTEXTUREVIEWUNICODEPLANE", &unicodePlane)) {;} else toolTip("This is an offset into unicode by plane*0x10000");
+  if (unicodePlane < 0) unicodePlane = 0;
+  if (unicodePlane > 15) unicodePlane = 15;
 }
 
 void addHorizontalOverlayLine(Layer *l, int lx0, int ly0) {

@@ -28,6 +28,7 @@
 #include "LAYERS.HPP"
 
 unsigned int fontIdCounter = 0;
+int unicodePlane = 0;
 
 void initText() {
 }
@@ -58,8 +59,10 @@ void FontSource::getBounds(const unsigned short *text, float scaleX, float scale
 
   int ch = 0;
   while (text[ch]) {
+    int t2 = (int)text[ch] + unicodePlane * 0x10000;
+    int t3 = (int)text[ch+1] + unicodePlane * 0x10000;
     int advance,lsb,cx0=0,cy0=0,cx1=0,cy1=0; float shiftX = xpos - (float)floor(xpos);
-    stbtt_GetCodepointHMetrics(&font, text[ch], &advance, &lsb); getBoundsForChar(text[ch],scaleX,scaleY,shiftX,cx0,cy0,cx1,cy1);
+    stbtt_GetCodepointHMetrics(&font, t2, &advance, &lsb); getBoundsForChar(t2,scaleX,scaleY,shiftX,cx0,cy0,cx1,cy1);
     cx0 += (int)xpos;
     cy0 += (int)(ypos+baseLine);
     cx1 += (int)xpos;
@@ -69,7 +72,7 @@ void FontSource::getBounds(const unsigned short *text, float scaleX, float scale
     if (cx1 > x1) x1 = cx1;
     if (cy1 > y1) y1 = cy1;
     xpos += advance * scaleX;
-    if (text[ch+1]) xpos += scaleX*stbtt_GetCodepointKernAdvance(&font, text[ch],text[ch+1]);
+    if (text[ch+1]) xpos += scaleX*stbtt_GetCodepointKernAdvance(&font, t2, t3);
     ++ch;
   }
 }
@@ -130,7 +133,7 @@ void FontSource::getBounds(const String &text, float scaleX, float scaleY, int &
   delete[] t;
 }
 
-bool FontSource::hasGlyph(unsigned short uniCodeCodePoint) {
+bool FontSource::hasGlyph(int uniCodeCodePoint) {
   if (data == NULL) return false;
   int glyph = stbtt_FindGlyphIndex(&font, uniCodeCodePoint);
   return glyph != 0;
@@ -159,13 +162,15 @@ GLuint FontSource::createTexture(const unsigned short *text, int fontSize, float
   int ch = 0;
   static Array<unsigned char> buffer;
   while (text[ch]) {
+    int t2 = (int)text[ch] + unicodePlane * 0x10000;
+    int t3 = (int)text[ch+1] + unicodePlane * 0x10000;
     int advance,lsb,cx0=0,cy0=0,cx1=0,cy1=0; float shiftX = xpos - (float)floor(xpos);
-    stbtt_GetCodepointHMetrics(&font, text[ch], &advance, &lsb); getBoundsForChar(text[ch],scaleX,scaleY,shiftX,cx0,cy0,cx1,cy1);
+    stbtt_GetCodepointHMetrics(&font, t2, &advance, &lsb); getBoundsForChar(t2,scaleX,scaleY,shiftX,cx0,cy0,cx1,cy1);
     int w = cx1-cx0;
     int h = cy1-cy0;
     int pitch = w;
     if ((int)buffer.size()<w*h) buffer.resize(w*h);
-    stbtt_MakeCodepointBitmapSubpixel(&font,&buffer[0],w,h,pitch,scaleX,scaleY,shiftX,0,text[ch]);
+    stbtt_MakeCodepointBitmapSubpixel(&font,&buffer[0],w,h,pitch,scaleX,scaleY,shiftX,0,(int)t2);
     for (int y = 0; y < h; y++) {
       for (int x = 0; x < w; x++) {
         unsigned char val = buffer[x+y*pitch];
@@ -181,7 +186,7 @@ GLuint FontSource::createTexture(const unsigned short *text, int fontSize, float
       }
     }
     xpos += advance * scaleX;
-    if (text[ch+1]) xpos += scaleX*stbtt_GetCodepointKernAdvance(&font, text[ch],text[ch+1]);
+    if (text[ch+1]) xpos += scaleX*stbtt_GetCodepointKernAdvance(&font, t2,t3);
     ++ch;
   }
   
@@ -281,6 +286,8 @@ void getTextBounds(FontSource *f, Layer *l, int &x0, int &y0, int &x1, int &y1, 
 
   unsigned int col3 = col2;
   while (textEditText2[ch]) {
+    int t2 = (int)textEditText2[ch] + unicodePlane * 0x10000;
+    int t3 = (int)textEditText2[ch+1] + unicodePlane * 0x10000;
     if (cols[ch] != NOFONTCOLOR) {col2 = cols[ch]; if (col2 == 0x00000000) col2 = col3;}
     int advance,lsb,cx0=0,cy0=0,cx1=0,cy1=0; float shiftX = xpos - (float)floor(xpos);
     if (textEditText2[ch] == '\n') {
@@ -300,7 +307,7 @@ void getTextBounds(FontSource *f, Layer *l, int &x0, int &y0, int &x1, int &y1, 
       }
       lastLineWidth = 0;
     } else {
-      stbtt_GetCodepointHMetrics(&f->font, textEditText2[ch], &advance, &lsb); f->getBoundsForChar(textEditText2[ch],scaleX,scaleY,shiftX,cx0,cy0,cx1,cy1);
+      stbtt_GetCodepointHMetrics(&f->font, t2, &advance, &lsb); f->getBoundsForChar(t2,scaleX,scaleY,shiftX,cx0,cy0,cx1,cy1);
       cx0 += (int)xpos;
       cy0 += (int)(ypos+baseLine);
       cx1 += (int)xpos;
@@ -327,7 +334,7 @@ void getTextBounds(FontSource *f, Layer *l, int &x0, int &y0, int &x1, int &y1, 
         }
         int pitch = w;
         if ((int)buffer.size()<w*h) buffer.resize(w*h);
-        stbtt_MakeCodepointBitmapSubpixel(&f->font,&buffer[0],w,h,pitch,scaleX,scaleY,shiftX,0,textEditText2[ch]);
+        stbtt_MakeCodepointBitmapSubpixel(&f->font,&buffer[0],w,h,pitch,scaleX,scaleY,shiftX,0,t2);
         for (int y = 0; y < h; y++) {
           for (int x = 0; x < w; x++) {
             unsigned char val = buffer[x+y*pitch];
@@ -352,7 +359,7 @@ void getTextBounds(FontSource *f, Layer *l, int &x0, int &y0, int &x1, int &y1, 
       xpos += advance * scaleX;
       if (textEditText2[ch+1]) {
         if (textEditText2[ch+1] != '\n') {xpos += l->toolInfo.fontSpaceX*l->toolInfo.fontScaleX;}
-        xpos += scaleX*stbtt_GetCodepointKernAdvance(&f->font, textEditText2[ch],textEditText2[ch+1]);
+        xpos += scaleX*stbtt_GetCodepointKernAdvance(&f->font, t2,t3);
       }
     }
     ++ch;

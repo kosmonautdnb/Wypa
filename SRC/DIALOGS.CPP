@@ -1072,7 +1072,8 @@ void dialogFontGlyphs(bool openIt, const char *fontFileName) {
     ImGui::Image((ImTextureID)glyphTexture, ImVec2((float)glyphTextureWidth, (float)(glyphTextureHeight/aspect)));
     int count = 0;
     for (int k = 0; k < 0x10000; k++) {
-      if (fontSource->hasGlyph((unsigned short)k)) {
+      int k2 = k + unicodePlane * 0x10000;
+      if (fontSource->hasGlyph(k2)) {
         int cx = count % countX;
         int cy = count / countX;
         int sx = cx * glyphXRes;
@@ -1102,10 +1103,11 @@ void dialogFontGlyphs(bool openIt, const char *fontFileName) {
     }
     int count = 0;
     for (int k = 0; k < 0x10000; k++) {
-      if (fontSource->hasGlyph((unsigned short)k)) {
+      int k2 = k + unicodePlane * 0x10000;
+      if (fontSource->hasGlyph(k2)) {
         int cx = count % countX;
         int cy = count / countX;
-        drawGlyph(fontSource,graphic,glyphTextureWidth,glyphTextureHeight,k,cx*glyphXRes,cy*glyphYRes,glyphXRes,glyphYRes);
+        drawGlyph(fontSource,graphic,glyphTextureWidth,glyphTextureHeight,k2,cx*glyphXRes,cy*glyphYRes,glyphXRes,glyphYRes);
         count++;
       }
     }
