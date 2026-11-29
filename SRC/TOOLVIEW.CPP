@@ -1226,7 +1226,7 @@ void drawToolTextView() {
   String fileName = "";
   for (int i = 0; i < (int)fonts.size(); i++) {
     FontSource *f = fonts[i];
-    if (f->glHandle == 0) f->glHandle = f->createTexture(getName(f->fileName),20,(float)(aspectRatio*main_window_yres/main_window_xres),f->glWidth,f->glHeight,0x00000000);
+    if (f->glHandle == 0) {int a = unicodePlane; unicodePlane = 0; f->glHandle = f->createTexture(getName(f->fileName),20,(float)(aspectRatio*main_window_yres/main_window_xres),f->glWidth,f->glHeight,0x00000000); unicodePlane = a;}
     ImVec2 minB = ImGui::GetCursorScreenPos();
     ImGui::Image((ImTextureID)f->glHandle,ImVec2((float)f->glWidth,(float)f->glHeight)); toolTip("A .ttf font");
     ImVec2 maxB = ImGui::GetItemRectMax();
