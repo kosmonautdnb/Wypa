@@ -1987,16 +1987,18 @@ void fileInfo(const char *shortPath, const char *longFileName) {
     bool loadError = false;
     struct md5_context context; struct md5_digest digest; md5_init(&context);
     fseek(in, 0, SEEK_SET);
-    Array<unsigned char> portion; int ps = 65536*4;
+    Array<unsigned char> portion; int ps = 65536*4; initStatusBar();
     for (int i = 0; i < (int)currentFileInfo.fileSize; i += ps) {
       int portionSize = ps; if (i + portionSize > currentFileInfo.fileSize) portionSize = currentFileInfo.fileSize - i;
       if (portionSize > 0) {
         portion.resize(portionSize); int loaded = fread(&portion[0],1,portion.size(),in); if (loaded != (int)portion.size()) loadError = true;
         md5_update(&context, &portion[0], (unsigned int)portion.size());
+        if (updateStatusBar()) {loadError = true; break;}
       }
     }
     fclose(in);
     md5_finalize(&context, &digest);
+    if (loadError) memset(&digest,0,sizeof(digest));
     String md5Checksum; md5Checksum.resize(sizeof(digest)*2 + 1); for(int j=0; j<(int)sizeof(digest); j++) sprintf(&md5Checksum[j*2], "%2.2x", digest.bytes[j]);
     currentFileInfo.md5Checksum = md5Checksum;
     currentFileInfo.loadError = loadError;
