@@ -121,6 +121,7 @@ struct FileInfo {
   int imageHeight;
   int paletteSize;
   String md5Checksum;
+  bool loadError;
 };
 extern FileInfo currentFileInfo;
 
