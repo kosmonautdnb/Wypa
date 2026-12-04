@@ -1525,6 +1525,7 @@ void dialogFileInfo(bool openIt) {
   ImGui::Text("Path:%s",currentFileInfo.filePath.last(40).c_str());
   ImGui::Separator();
   ImGui::Text("Date:%s",currentFileInfo.fileModificationDate.last(40).c_str());
+  ImGui::Text("Checksum:%s",currentFileInfo.md5Checksum.c_str());
   ImGui::Separator();
   ImGui::Text("Is an image:%s", currentFileInfo.isImage ? "true":"false");
   ImGui::Text("Width:%d", currentFileInfo.imageWidth);

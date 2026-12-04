@@ -120,6 +120,7 @@ struct FileInfo {
   int imageWidth;
   int imageHeight;
   int paletteSize;
+  String md5Checksum;
 };
 extern FileInfo currentFileInfo;
 

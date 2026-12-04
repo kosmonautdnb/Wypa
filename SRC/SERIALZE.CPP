@@ -39,6 +39,7 @@
 #include "STL/PARSON.HPP"
 #include "STL/JSONWRT.HPP"
 #include "STL/MINIZ.HPP"
+#include "STL/MD5.HPP"
 #include "UNDO.HPP"
 #include "LAYERV.HPP"
 #include "MENUBAR.HPP"
@@ -1980,8 +1981,24 @@ void fileInfo(const char *shortPath, const char *longFileName) {
     currentFileInfo.fileName = getName(fullName);
     currentFileInfo.fileExtension = getExtension(fullName);
     currentFileInfo.filePath = getPath(fullName);
-    fseek(in, 0, SEEK_END); currentFileInfo.fileSize = (int)ftell(in); fseek(in, 0, SEEK_SET);
+    fseek(in, 0, SEEK_END); currentFileInfo.fileSize = (int)ftell(in);
+
+    // get checksum
+    struct md5_context context; struct md5_digest digest; md5_init(&context);
+    fseek(in, 0, SEEK_SET);
+    Array<unsigned char> portion; int ps = 65536*4;
+    for (int i = 0; i < (int)currentFileInfo.fileSize; i += ps) {
+      int portionSize = ps; if (i + portionSize > currentFileInfo.fileSize) portionSize = currentFileInfo.fileSize - i;
+      if (portionSize > 0) {
+        portion.resize(portionSize); fread(&portion[0],1,portion.size(),in);
+        md5_update(&context, &portion[0], (unsigned int)portion.size());
+      }
+    }
     fclose(in);
+    md5_finalize(&context, &digest);
+    String md5Checksum; md5Checksum.resize(sizeof(digest)*2 + 1); for(int j=0; j<(int)sizeof(digest); j++) sprintf(&md5Checksum[j*2], "%2.2x", digest.bytes[j]);
+    currentFileInfo.md5Checksum = md5Checksum;
+
     FileTime ft = dosGetFileTime(dosFileName(shortFileName(dosFileName(fullName))));
     currentFileInfo.fileModificationDate = String::fromInt(ft.day) + "." + String::fromInt(ft.month) + "." + String::fromInt(ft.year);
     currentFileInfo.fileModificationDate += " " + String::fromInt(ft.hour & 31) + "h:" + String::fromInt(ft.minute) + "m:" + String::fromInt(ft.second)+"s";
