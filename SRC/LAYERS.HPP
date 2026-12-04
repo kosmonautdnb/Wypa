@@ -701,10 +701,11 @@ public:
 
 #define S_LAYER(__name__,__o__)\
   S_OBJECT_OPEN(__name__);\
+  int oldWidth = (__o__)->width; int oldHeight = (__o__)->height;\
   S_INT("width",(__o__)->width);\
   S_INT("height",(__o__)->height);\
   S_NAME("name",(__o__)->name,LAYERNAMEMAX);\
-  if (!save) (__o__)->init(1,1);\
+  if (!save) {(__o__)->width = oldWidth; (__o__)->height = oldHeight; ( __o__)->init(1,1);}\
   S_ZIPLAYERDATA(i,__o__);\
   S_INT("mode",(__o__)->mode);\
   S_INT("type",(__o__)->type);\

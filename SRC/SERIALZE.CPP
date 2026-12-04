@@ -477,8 +477,8 @@ Matrix inverse2(const Matrix &a);
   S_TOOLBAR_CPP();\
   S_TOOLS_CPP();\
   S_TOOLVIEW_CPP();\
-  S_UNDO_CPP();\
   S_TEXT_CPP();\
+  S_UNDO_CPP();\
   S_HOTKEYS_CPP();\
   S_FILTER_CPP();\
   S_GALLERY_CPP();

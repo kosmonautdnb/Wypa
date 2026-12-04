@@ -1052,7 +1052,7 @@ void Layer::init(int width, int height) {
 }
 
 void Layer::setContentSize(int width, int height) {
-  if (this->width == width && this->height == height) {
+  if (this->width == width && this->height == height && pixels != NULL && pixelStates != NULL) {
     memset(pixels,0,width*height*sizeof(unsigned int));
     memset(pixelStates,0,width*height*sizeof(unsigned char));
     return;
