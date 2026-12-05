@@ -1052,6 +1052,7 @@ public:
   void signSave();
 
   void lockLayers(bool lockOrUnlock);
+  bool someLockedByUser();
   void getContentFromOtherLayer(Layer *dest, unsigned int sourceId);
 
   Layer *getLayerById(unsigned int id);

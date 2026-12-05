@@ -5591,6 +5591,15 @@ void Canvas::lockLayers(bool lockOrUnlock) {
   }
 }
 
+bool Canvas::someLockedByUser() {
+  for (int i = 0; i < (int)layers.size(); i++) {
+    if (layers[i]->state.selected||layers[i]->state.active) {
+      if (locked(layers[i],LOCK_USER)) return true;
+    }
+  }
+  return false;
+}
+
 void Canvas::getContentFromOtherLayer(Layer *dest, unsigned int sourceId) {
   for (int i = 0; i < (int)layers.size(); i++) {
     if (layers[i]->id == sourceId) {

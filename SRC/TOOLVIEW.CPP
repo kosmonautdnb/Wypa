@@ -1786,67 +1786,71 @@ void drawToolView() {
   } else {
     ImGui::Text("%s",toolNames[tool]);
     ImGui::Separator();
-    switch(tool) {
-    case TOOL_WAND: {
-        drawToolWandView();
-      } break;
-    case TOOL_MOVE: {
-        drawToolMoveView();
-      } break;
-    case TOOL_PENCIL: {
-        drawToolPencilView();
-      } break;
-    case TOOL_PAINTBRUSH: {
-        drawToolBrushView();
-      } break;
-    case TOOL_ERASER: {
-        drawToolEraserView();
-      } break;
-    case TOOL_PIPETTE: {
-        drawToolPipetteView();
-      } break;
-    case TOOL_FILL: {
-        drawToolFillView();
-      } break;
-    case TOOL_SELECTION: {
-        drawToolSelectionView();
-      } break;
-    case TOOL_LINE: {
-        drawToolLineView();
-      } break;
-    case TOOL_GRADIENT: {
-        drawToolGradientView();
-      } break;
-    case TOOL_MAGIC: {
-        drawToolMagicView();
-      } break;
-    case TOOL_MEASURE: {
-        drawToolMeasureView();
-      } break;
-    case TOOL_TILING: {
-        drawToolTilingView();
-      } break;
-    case TOOL_BLUR: {
-        drawToolBlurView();
-      } break;
-    case TOOL_TEXT: {
-        drawToolTextView();
-      } break;
-    case TOOL_OVERLAYS: {
-        drawToolOverlaysView();
-      } break;
-    case TOOL_MODIFY: {
-        drawToolModifyView();
-      } break;
-    case TOOL_TILEMAP: {
-        drawToolTileMapView();
-      } break;
-    case TOOL_MIRROR: {
-        drawToolMirrorView();
-      } break;
-    case TOOL_FORMS: {
-        drawToolFormsView();
-      } break;
+    if (currentCanvas->someLockedByUser()) {
+      ImGui::TextColored(ImVec4(1,0,0,1),"Layer(s) locked");
+    } else {
+      switch(tool) {
+      case TOOL_WAND: {
+          drawToolWandView();
+        } break;
+      case TOOL_MOVE: {
+          drawToolMoveView();
+        } break;
+      case TOOL_PENCIL: {
+          drawToolPencilView();
+        } break;
+      case TOOL_PAINTBRUSH: {
+          drawToolBrushView();
+        } break;
+      case TOOL_ERASER: {
+          drawToolEraserView();
+        } break;
+      case TOOL_PIPETTE: {
+          drawToolPipetteView();
+        } break;
+      case TOOL_FILL: {
+          drawToolFillView();
+        } break;
+      case TOOL_SELECTION: {
+          drawToolSelectionView();
+        } break;
+      case TOOL_LINE: {
+          drawToolLineView();
+        } break;
+      case TOOL_GRADIENT: {
+          drawToolGradientView();
+        } break;
+      case TOOL_MAGIC: {
+          drawToolMagicView();
+        } break;
+      case TOOL_MEASURE: {
+          drawToolMeasureView();
+        } break;
+      case TOOL_TILING: {
+          drawToolTilingView();
+        } break;
+      case TOOL_BLUR: {
+          drawToolBlurView();
+        } break;
+      case TOOL_TEXT: {
+          drawToolTextView();
+        } break;
+      case TOOL_OVERLAYS: {
+          drawToolOverlaysView();
+        } break;
+      case TOOL_MODIFY: {
+          drawToolModifyView();
+        } break;
+      case TOOL_TILEMAP: {
+          drawToolTileMapView();
+        } break;
+      case TOOL_MIRROR: {
+          drawToolMirrorView();
+        } break;
+      case TOOL_FORMS: {
+          drawToolFormsView();
+        } break;
+      }
     }
   }
   ImGui::End();

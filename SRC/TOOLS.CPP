@@ -4538,61 +4538,64 @@ void useTool() {
   if (lockedMouseY) mouseY = lockedMousePosY;
   if (lockedMouseX) mouseDX = 0;
   if (lockedMouseY) mouseDY = 0;
-  switch(tool) {
-  case TOOL_NONE: {
-    if (isPaintAreaActive()) colorGet();
-    } break;
-  case TOOL_WAND: {
-    useToolWand();
-    } break;
-  case TOOL_MOVE: {
-    useToolMove();
-    } break;
-  case TOOL_PIPETTE: {
-    useToolPipette();
-    } break;
-  case TOOL_FILL: {
-    useToolFill();
-    } break;
-  case TOOL_SELECTION: {
-    useToolSelection();
-    } break;
-  case TOOL_PENCIL: {
-    useToolPainting();
-    } break;
-  case TOOL_ERASER: {
-    useToolPainting();
-    } break;
-  case TOOL_PAINTBRUSH: {
-    useToolPainting();
-    } break;
-  case TOOL_LINE: {
-    useToolPainting();
-    } break;
-  case TOOL_GRADIENT: {
-    useToolGradient();
-    } break;
-  case TOOL_MEASURE: {
-    useToolGradient();
-    } break;
-  case TOOL_TILING: {
-    useToolTiling();
-    } break;
-  case TOOL_BLUR: {
-    useToolBlur();
-    } break;
-  case TOOL_OVERLAYS: {
-    useToolSelection();
-    } break;
-  case TOOL_MODIFY: {
-    useToolModify();
-    } break;
-  case TOOL_TILEMAP: {
-    useToolTileMap();
-    } break;
-  case TOOL_FORMS: {
-    useToolForms();
-    } break;
+  if (currentCanvas->someLockedByUser()) {
+  } else {
+    switch(tool) {
+    case TOOL_NONE: {
+      if (isPaintAreaActive()) colorGet();
+      } break;
+    case TOOL_WAND: {
+      useToolWand();
+      } break;
+    case TOOL_MOVE: {
+      useToolMove();
+      } break;
+    case TOOL_PIPETTE: {
+      useToolPipette();
+      } break;
+    case TOOL_FILL: {
+      useToolFill();
+      } break;
+    case TOOL_SELECTION: {
+      useToolSelection();
+      } break;
+    case TOOL_PENCIL: {
+      useToolPainting();
+      } break;
+    case TOOL_ERASER: {
+      useToolPainting();
+      } break;
+    case TOOL_PAINTBRUSH: {
+      useToolPainting();
+      } break;
+    case TOOL_LINE: {
+      useToolPainting();
+      } break;
+    case TOOL_GRADIENT: {
+      useToolGradient();
+      } break;
+    case TOOL_MEASURE: {
+      useToolGradient();
+      } break;
+    case TOOL_TILING: {
+      useToolTiling();
+      } break;
+    case TOOL_BLUR: {
+      useToolBlur();
+      } break;
+    case TOOL_OVERLAYS: {
+      useToolSelection();
+      } break;
+    case TOOL_MODIFY: {
+      useToolModify();
+      } break;
+    case TOOL_TILEMAP: {
+      useToolTileMap();
+      } break;
+    case TOOL_FORMS: {
+      useToolForms();
+      } break;
+    }
   }
   mouseX = mouseXBefore;
   mouseY = mouseYBefore;
