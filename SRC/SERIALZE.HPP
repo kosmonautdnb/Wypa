@@ -128,4 +128,10 @@ extern FileInfo currentFileInfo;
 void fileInfo(const char *shortPath, const char *longFileName);
 void findFile(const char *shortPath, const char *longFileName);
 
+#define MAXEDITTEXTSIZE 0x3000 // maybe should be maximally the same as in testBuffer[0x4000] of ImGui.cpp
+extern Array<char> editText;
+extern String editTextFileName;
+void editTextFile(const char *shortPath, const char *longFileName);
+void saveEditedText();
+
 #endif //__SERIALZE_HPP__

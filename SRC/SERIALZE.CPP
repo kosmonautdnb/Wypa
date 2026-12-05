@@ -2030,3 +2030,46 @@ void fileInfo(const char *shortPath, const char *longFileName) {
 void findFile(const char *shortPath, const char *longFileName) {
     dialogFindFile(true, shortPath, longFileName);
 }
+
+Array<char> editText;
+String editTextFileName = "";
+
+void editTextFile(const char *shortPath, const char *longFileName) {
+  editText.clear();
+  String fullFileName = shortFileName(dosFileName(String(shortPath)+String(longFileName)));
+  editTextFileName = dosFileName(fullFileName);
+  FILE *in = fopen(editTextFileName.c_str(),"rb");
+  if (in != NULL) {
+    fseek(in,0,SEEK_END);
+    int fileSize = ftell(in);
+    fseek(in,0,SEEK_SET);
+    editText.resize(MAXEDITTEXTSIZE+1); editText.fill(0);
+    if (fileSize > MAXEDITTEXTSIZE-1) fileSize = MAXEDITTEXTSIZE-1;
+    fread(&editText[0],1,fileSize,in);
+    fclose(in);
+    int write = 0;
+    for (int read = 0; read < fileSize; read++) {
+      char c = editText[read];
+      if (c == 0x0d || c == 0x0a) {
+        if (read + 1 < fileSize) {
+          char c2= editText[read+1];
+          if (c == 0x0d && c2 == 0x0a) read++;
+          if (c == 0x0a && c2 == 0x0d) read++;
+        }
+        c = '\n';
+      } else if (c < 0x20 || ((unsigned char)c) >= 128) c = '?'; 
+      editText[write] = c; write++;
+    }
+    editText[write] =0;
+    dialogEditTextFile(true);
+  }
+}
+
+void saveEditedText() {
+  if (editText.empty()) return;
+  FILE *out = fopen(editTextFileName.c_str(),"w");
+  if (out != NULL) {
+    fprintf(out,"%s",&editText[0]);
+    fclose(out);
+  }
+}

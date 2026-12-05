@@ -201,7 +201,9 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Show file information")) {dialogLoadSave(true,DIALOG_FILEINFORMATION);}
           if (ImGui::MenuItem("Find file")) {dialogLoadSave(true,DIALOG_FINDFILE);}
           ImGui::Separator();
+          if (ImGui::MenuItem("Tiny textfile editor")) {dialogLoadSave(true,DIALOG_EDITTEXTFILE);}
           if (mouseCapturingAvailable) {
+            ImGui::Separator();
             if (ImGui::MenuItem("Captured mouse", "<F1>", captureMouse)) { captureMouse = !captureMouse; }
           }
           ImGui::EndMenu();
@@ -244,9 +246,16 @@ void drawMenuBar() {
         if (ImGui::BeginMenu("Operating system")) {
           if (ImGui::MenuItem("Show file information")) {dialogLoadSave(true,DIALOG_FILEINFORMATION);}
           if (ImGui::MenuItem("Find file")) {dialogLoadSave(true,DIALOG_FINDFILE);}
-          if (hasShell && ImGui::MenuItem("Open a shell")) {dosShell();}
+          ImGui::Separator();
+          if (ImGui::MenuItem("Tiny textfile editor")) {dialogLoadSave(true,DIALOG_EDITTEXTFILE);}
+          ImGui::Separator();
+          if (hasShell) {
+            if (ImGui::MenuItem("Open a shell")) {dosShell();}
+            ImGui::Separator();
+          }
           if (ImGui::MenuItem("Save user interface screenshot")) {screenShot = 2;}
           if (mouseCapturingAvailable) {
+            ImGui::Separator();
             if (ImGui::MenuItem("Captured mouse", "<F1>", captureMouse)) { captureMouse = !captureMouse; }
           }
           ImGui::EndMenu();
