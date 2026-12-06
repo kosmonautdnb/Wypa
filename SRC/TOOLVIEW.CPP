@@ -287,8 +287,22 @@ void drawToolMoveView() {
       Layer *l = selected[0];
       k = x0; ImGui::Text("Layer pos x"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWPOSX",&k)) {l->setLayerPos(k,y0); shouldUpdateAll = true;} if (notInt(b.x)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers x position");
       k = y0; ImGui::Text("Layer pos y"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWPOSY",&k)) {l->setLayerPos(x0,k); shouldUpdateAll = true;} if (notInt(b.y)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers y position");
-      k = x1-x0; ImGui::Text("Layer width"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWWIDTH",&k)) {int r = (int)(k/(proportionalResizeAspect==0?1:proportionalResizeAspect)); if (k<1) k = 1;l->setLayerSize(k,proportionalResize?(r>0?r:1):y1-y0); shouldUpdateAll = true;} if (notInt(b.z-b.x)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
-      k = y1-y0; ImGui::Text("Layer height"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWHEIGHT",&k)) {int r = (int)(k*proportionalResizeAspect); if (k<1) k = 1;l->setLayerSize(proportionalResize?(r>0?r:1):x1-x0,k); shouldUpdateAll = true;} if (notInt(b.w-b.y)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
+      if (!proportionalResize) {
+        // simple
+        k = x1-x0; ImGui::Text("Layer width"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWWIDTH",&k)) {if (k<1) k = 1;l->setLayerSize(k,b.w-b.y); shouldUpdateAll = true;} if (notInt(b.z-b.x)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
+        k = y1-y0; ImGui::Text("Layer height"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWHEIGHT",&k)) {if (k<1) k = 1;l->setLayerSize(b.z-b.x,k); shouldUpdateAll = true;} if (notInt(b.w-b.y)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
+      } else {
+        // proportional
+        k = x1-x0; ImGui::Text("Layer width"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWWIDTH",&k)) { if (k<1) k = 1; 
+          double r = (double)k/(proportionalResizeAspect==0?1:proportionalResizeAspect); if (r <= 0) r = 1;
+          l->setLayerSize(k,r); shouldUpdateAll = true;
+        } if (notInt(b.z-b.x)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
+        k = y1-y0;
+        ImGui::Text("Layer height"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWHEIGHT",&k)) { if (k<1) k = 1;
+          double r = (double)k*proportionalResizeAspect; if (r <= 0) r = 1;
+          l->setLayerSize(r,k); shouldUpdateAll = true;
+        } if (notInt(b.w-b.y)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
+      }
       ImGui::Text("Proportional"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLMOVEVIEWPROPORTIONAL",&proportionalResize)) {
         if (proportionalResize) {
           if ((b.w-b.y)!=0) proportionalResizeAspect = (b.z-b.x)/(b.w-b.y); else proportionalResize = false;
@@ -326,8 +340,22 @@ void drawToolMoveView() {
     } else {
       k = x0; ImGui::Text("Bounding pos x"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGPOSX",&k)) {currentCanvas->setBoundingPos(k,y0); shouldUpdateAll = true;} if (notIntPosX(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers x position");
       k = y0; ImGui::Text("Bounding pos y"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGPOSY",&k)) {currentCanvas->setBoundingPos(x0,k); shouldUpdateAll = true;} if (notIntPosY(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers y position");
-      k = x1-x0; ImGui::Text("Bounding width"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGWIDTH",&k)) {int r = (int)(k/(proportionalResizeAspect==0?1:proportionalResizeAspect)); if (k<1) k = 1;currentCanvas->setBoundingSize(k,proportionalResize?(r>0?r:1):y1-y0); shouldUpdateAll = true;} if (notIntWidth(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
-      k = y1-y0; ImGui::Text("Bounding height"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGHEIGHT",&k)) {int r = (int)(k*proportionalResizeAspect); if (k<1) k = 1;currentCanvas->setBoundingSize(proportionalResize?(r>0?r:1):x1-x0,k); shouldUpdateAll = true;} if (notIntHeight(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
+      if (!proportionalResize) {
+        // simple
+        k = x1-x0; ImGui::Text("Bounding width"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGWIDTH",&k)) {if (k<1) k = 1;currentCanvas->setBoundingSize(k,b.w-b.y); shouldUpdateAll = true;} if (notIntWidth(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
+        k = y1-y0; ImGui::Text("Bounding height"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGHEIGHT",&k)) {if (k<1) k = 1;currentCanvas->setBoundingSize(b.z-b.x,k); shouldUpdateAll = true;} if (notIntHeight(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
+      } else {
+        // proportional
+        k = x1-x0; ImGui::Text("Bounding width"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGWIDTH",&k)) {if (k<1) k = 1;
+          double r = (double)k/(proportionalResizeAspect==0?1:proportionalResizeAspect); if (r <= 0) r = 1;
+          currentCanvas->setBoundingSize(k,r); shouldUpdateAll = true;
+        } if (notIntWidth(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
+        k = y1-y0;
+        ImGui::Text("Bounding height"); if (ImGui::InputInt("##DRAWTOOLBOUNDINGHEIGHT",&k)) {if (k<1) k = 1;
+          double r = (double)k*proportionalResizeAspect; if (r <= 0) r = 1;
+          currentCanvas->setBoundingSize(r,k); shouldUpdateAll = true;
+        } if (notIntHeight(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
+      }
       ImGui::Text("Proportional"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLBOUNDINGPROPORTIONAL",&proportionalResize)) {
         if (proportionalResize) {
           if ((b.w-b.y)!=0) proportionalResizeAspect = (b.z-b.x)/(b.w-b.y); else proportionalResize = false;
