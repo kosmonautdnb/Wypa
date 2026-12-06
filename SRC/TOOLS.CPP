@@ -1163,7 +1163,7 @@ void useToolMove() {
     if (l != NULL) {
       static double centerX=0,centerY=0;
       static double lastAngle = -1;
-      double lx, ly; currentCanvas->getLayerPos(l, mouseX, mouseY, lx, ly);
+      double lx, ly; //currentCanvas->getLayerPos(l, mouseX, mouseY, lx, ly); updated the rotation formula
       if (!lastRight) {
         centerX = (double)l->width/2.0; centerY = (double)l->height/2.0; lastAngle = -1;
         if (l->type == LAYERTYPE_TILEMAP) {
@@ -1173,12 +1173,25 @@ void useToolMove() {
             centerY *= l2->toolInfo.tilingHeight;
           }
         }
+        Vector c((double)centerX,(double)centerY); c = inverse2(l->transform.transformation)*c; centerX = c.x; centerY = c.y; 
       }
-      double deltaX = lx - centerX; double deltaY = ly - centerY;
+
+      currentCanvas->getCanvasPos(mouseX, mouseY, lx, ly);
+      double deltaX = (lx - centerX); double deltaY = (ly - centerY);
+
       if (deltaX != 0 && deltaY != 0) {
         double angle = fmod((atan2(deltaY,deltaX)*180.0/PI+360-90),360.0);
         if (lastAngle<0) lastAngle = angle;
-        double angleDelta = angle - lastAngle;
+        double x0 = sin(angle*PI/180.0);
+        double y0 = cos(angle*PI/180.0);
+        double x1 = sin(lastAngle*PI/180.0);
+        double y1 = cos(lastAngle*PI/180.0);
+        double nx0 = -y0, ny0 = x0;
+        double d = nx0*x1+ny0*y1;
+        if (d >= 0.9999) d = 0.9999;
+        if (d <= -0.9999) d = -0.9999;
+        double angleDelta = asin(d) * 180.0 / PI;
+        lastAngle = angle;
         l->rotateByDegrees(angleDelta);
       }  
     }
