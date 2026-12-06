@@ -297,14 +297,17 @@ void drawToolMoveView() {
       } else toolTip("Locks width/height ratio, successive uses may change the ratio");
       float k2 = (float)l->getAngleDegrees(); ImGui::Text("Layer rotation"); if (ImGui::InputFloat("##DRAWTOOLMOVEVIEWROTATION",&k2)) {if(k2<0) k2=0; if (k2>360) k2 = 360;l->setAngleDegrees(k2);shouldUpdateAll = true;} else toolTip("Change layer rotation");
       if (roundButton("Fit boundings##DRAWTOOLMOVEVIEWFITTOCANVAS",somethingToFit)) {
+        proportionalResize = false;
         l->quantizeBoundingBox();
       } else toolTip("Put layer on straight coordinates");
       ImGui::Separator();
       if (roundButton("Snap to grid##DRAWTOOLMOVEVIEWSNAPTOGRID",currentCanvas->gridOn)) {
+        proportionalResize = false;
         l->snapToGrid(currentCanvas);
       } else toolTip("Arange in grid");
       ImGui::Separator();
       if (roundButton("Reset transform##DRAWTOOLMOVEVIEWRESETLAYERTRANSFORM",true)) {
+        proportionalResize = false;
         l->transform.fresh();
         l->transform.translate(-b.x,-b.y);
         shouldUpdateAll = true;
@@ -315,6 +318,7 @@ void drawToolMoveView() {
         hasCopy = true;
       } else toolTip("Copy this layers rotation,position and scalings");
       if (roundButton("Paste transform##DRAWTOOLMOVEVIEWPASTETRANSFORM",hasCopy)) {
+        proportionalResize = false;
         l->transform.transformation = copied;
         l->transform.update();
         shouldUpdateAll = true;
@@ -332,10 +336,12 @@ void drawToolMoveView() {
       } else toolTip("Locks width/height ratio, successive uses may change the ratio");
       float k2 = (float)currentCanvas->getBoundingAngleDegrees(); ImGui::Text("Bounding rotation"); if (ImGui::InputFloat("##DRAWTOOLNOUNDINGROTATION",&k2)) {if(k2<0) k2=0; if (k2>360) k2 = 360;currentCanvas->setBoundingAngleDegrees(k2);shouldUpdateAll = true;} toolTip("Change layer rotation");
       if (roundButton("Fit boundings##DRAWTOOLMOVEVIEWFITTOCANVAS",somethingToFit)) {
+        proportionalResize = false;
         for (int i = 0; i < (int)selected.size(); i++)
           selected[i]->quantizeBoundingBox();
       } else toolTip("Put layers on straight coordinates");
       if (roundButton("Snap to grid##DRAWTOOLMOVEVIEWBOUNDINGSNAPTOGRID",currentCanvas->gridOn)) {
+        proportionalResize = false;
         currentCanvas->snapToGrid();
       } else toolTip("Arange in grid");
     }
