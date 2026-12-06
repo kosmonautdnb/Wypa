@@ -2179,6 +2179,17 @@ void Layer::setAngleDegrees(double degrees) {
   rotateByDegrees(modify);
 }
 
+void Layer::normalizeRotation(bool keepScale) {
+  Matrix m = transform.transformation; Vector c0(m.m[0*4+0],m.m[1*4+0]); Vector c1(m.m[0*4+1],m.m[1*4+1]);
+  double l0 = length(c0); double l1 = length(c1); c0.normalize(); c1.normalize();
+  Vector cross_ = cross(c0,c1); Vector c2 = cross(cross_,c0); c2.normalize();
+  double l = l0; if (l1 < l0) l = l1;
+  if (keepScale) {c0 *= l; c2 *= l;}
+  transform.transformation.m[0*4+0] = c0.x; transform.transformation.m[1*4+0] = c0.y;
+  transform.transformation.m[0*4+1] = c2.x; transform.transformation.m[1*4+1] = c2.y;
+  transform.update(); shouldUpdateAll = true;
+}
+
 void Layer::snapToGrid(class Canvas *canvas) {
   if (canvas->gridStepX == 0 || canvas->gridStepY == 0) return;
   Vector k = boundingBox();

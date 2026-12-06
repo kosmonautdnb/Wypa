@@ -287,6 +287,7 @@ void drawToolMoveView() {
       Layer *l = selected[0];
       k = x0; ImGui::Text("Layer pos x"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWPOSX",&k)) {l->setLayerPos(k,y0); shouldUpdateAll = true;} if (notInt(b.x)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers x position");
       k = y0; ImGui::Text("Layer pos y"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWPOSY",&k)) {l->setLayerPos(x0,k); shouldUpdateAll = true;} if (notInt(b.y)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers y position");
+      ImGui::Separator();
       if (!proportionalResize) {
         // simple
         k = x1-x0; ImGui::Text("Layer width"); if (ImGui::InputInt("##DRAWTOOLMOVEVIEWWIDTH",&k)) {if (k<1) k = 1;l->setLayerSize(k,b.w-b.y); shouldUpdateAll = true;} if (notInt(b.z-b.x)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers width");
@@ -309,6 +310,8 @@ void drawToolMoveView() {
           if (proportionalResizeAspect == 0) proportionalResize = false;
         }
       } else toolTip("Locks width/height ratio, successive uses may change the ratio");
+      if (roundButton("Clean rotation",true)) {beforeUndoPoint(); l->normalizeRotation(true); afterUndoPoint();} else toolTip("Removes sheering and restores aspect ratio of layer");
+      ImGui::Separator();
       float k2 = (float)l->getAngleDegrees(); ImGui::Text("Layer rotation"); if (ImGui::InputFloat("##DRAWTOOLMOVEVIEWROTATION",&k2)) {if(k2<0) k2=0; if (k2>360) k2 = 360;l->setAngleDegrees(k2);shouldUpdateAll = true;} else toolTip("Change layer rotation");
       if (roundButton("Fit boundings##DRAWTOOLMOVEVIEWFITTOCANVAS",somethingToFit)) {
         proportionalResize = false;

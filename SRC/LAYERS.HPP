@@ -673,6 +673,7 @@ public:
   void setLayerSize(double width, double height);
   double getAngleDegrees();
   void setAngleDegrees(double degrees);
+  void normalizeRotation(bool keepScale);
   void snapToGrid(class Canvas *canvas);
 
   void enlargenLayerBy(int left, int top, int right, int bottom);
