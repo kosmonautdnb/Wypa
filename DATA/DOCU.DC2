@@ -348,6 +348,8 @@
       "Inverts the selected area (or the whole area if nothing is" _N_
       "selected) by using red = 255-red, green = 255-green," _N_
       "blue = 255-blue." _N_
+      "Be aware that in \"premul\" layers you may get disturbed colors" _N_
+      "in alpha areas." _N_
     "}" _N_
     "Invert alpha (no premul){" _N_
       "Inverts the selected area (or the whole area if nothing is" _N_
