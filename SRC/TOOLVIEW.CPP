@@ -1809,7 +1809,7 @@ void drawToolFormsView() {
     k = (float)forms[selectedFormPoint].bezierY[0]; ImGui::Text("CvY0"); ImGui::SameLine(); if (ImGui::InputFloat("##DRAWTOOLFORMSPOINTSBY0",&k,0,0)) {forms[selectedFormPoint].bezierY[0] = k; formUpdateAutoselect = true;} else toolTip("Modify the form points bezier cv in y");
     k = (float)forms[selectedFormPoint].bezierX[1]; ImGui::Text("CvX1"); ImGui::SameLine(); if (ImGui::InputFloat("##DRAWTOOLFORMSPOINTSBX1",&k,0,0)) {forms[selectedFormPoint].bezierX[1] = k; formUpdateAutoselect = true;} else toolTip("Modify the form points bezier cv in x");
     k = (float)forms[selectedFormPoint].bezierY[1]; ImGui::Text("CvY1"); ImGui::SameLine(); if (ImGui::InputFloat("##DRAWTOOLFORMSPOINTSBY1",&k,0,0)) {forms[selectedFormPoint].bezierY[1] = k; formUpdateAutoselect = true;} else toolTip("Modify the form points bezier cv in y");
-    if (roundButton("Clear CVs##DRAWTOOLFORMSCLEARCVS",true)) {
+    if (roundButton("Straighten CV##DRAWTOOLFORMSCLEARCVS",true)) {
       forms[selectedFormPoint].bezierX[0] = 0;
       forms[selectedFormPoint].bezierY[0] = 0;
       forms[selectedFormPoint].bezierX[1] = 0;
