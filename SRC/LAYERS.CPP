@@ -1225,11 +1225,29 @@ void Layer::fillSelectionWithAlpha(unsigned char alpha) {
   shouldUpdateAll = true;
 }
 
-unsigned int invertColor2(unsigned int col) {
-  int r = 255 - (col & 255);
-  int g = 255 - ((col>>8) & 255);
-  int b = 255 - ((col>>16) & 255);
-  return r|(g<<8)|(b<<16)|(col & 0xff000000);
+unsigned int invertColor2(unsigned int col, bool premul) {
+  if (!premul) {
+    int r = 255 - (col & 255);
+    int g = 255 - ((col>>8) & 255);
+    int b = 255 - ((col>>16) & 255);
+    return r|(g<<8)|(b<<16)|(col & 0xff000000);
+  }
+  int r = (col & 255);
+  int g = ((col>>8) & 255);
+  int b = ((col>>16) & 255);
+  int a = ((col>>24) & 255);
+  if (a != 0) {
+    r = r * 255 / a;
+    g = g * 255 / a;
+    b = b * 255 / a;
+  }
+  r = (255 - r)*a/255;
+  g = (255 - g)*a/255;
+  b = (255 - b)*a/255;
+  if (r < 0) r = 0;
+  if (g < 0) g = 0;
+  if (b < 0) b = 0;
+  return r|(g<<8)|(b<<16)|(a<<24);
 }
 
 unsigned int invertAlpha2(unsigned int col) {
@@ -1239,7 +1257,7 @@ unsigned int invertAlpha2(unsigned int col) {
 void Layer::invertColor() {
   if (locked(this,LOCK_PIXELS)) return;
   bool hasSel = hasSelection();
-  for (int i = 0; i < width * height; i++) if ((!hasSel)||(pixelStates[i] & PIXELSTATE_SELECTED)) pixels[i] = invertColor2(pixels[i]);
+  for (int i = 0; i < width * height; i++) if ((!hasSel)||(pixelStates[i] & PIXELSTATE_SELECTED)) pixels[i] = invertColor2(pixels[i], mode == LAYERMODE_PREMULTIPLIEDALPHA);
   updatedPixels(this);
   shouldUpdateAll = true;
 }
