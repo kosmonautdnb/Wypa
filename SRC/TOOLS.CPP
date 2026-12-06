@@ -1014,8 +1014,23 @@ void selectByColor(Layer *l, unsigned int color) {
   afterUndoPoint();
 }
 
+void mouseClickUndo() {
+  static unsigned int counter = 3;
+  if (ImGui::IsMouseDown(0)||ImGui::IsMouseDown(1)) {
+    if (isPaintAreaActive()) {
+      if (counter != 0) beforeUndoPoint();
+      counter = 0;
+    }
+  } else {
+    counter++;
+    if (counter == 2) afterUndoPoint();
+  }
+}
+
+bool proportionalResize = false;
+double proportionalResizeAspect = 1.0;
+
 void placeCorner(double mouseX, double mouseY) {
-  beforeUndoPoint();
   Array<Layer *> selected;
   for (int i = 0; i < (int)currentCanvas->layers.size(); i++) {if (currentCanvas->layers[i]->state.selected||currentCanvas->layers[i]->state.active) selected.push_back(currentCanvas->layers[i]);}
   if (selected.empty()) return;
@@ -1037,23 +1052,30 @@ void placeCorner(double mouseX, double mouseY) {
     cy = (int)floor(cy);
     int cx2 = (int)(cx + 1);
     int cy2 = (int)(cy + 1);
-    switch(found) {
-    case 0: { 
-        l->setLayerPos(cx,cy);
-        l->setLayerSize(b.z-cx,b.w-cy);
-      } break;
-    case 1: { 
-        l->setLayerPos(b.x,cy);
-        l->setLayerSize(cx2-b.x,b.w-cy);
-      } break;
-    case 2: { 
-        l->setLayerPos(cx,b.y);
-        l->setLayerSize(b.z-cx,cy2-b.y);
-      } break;
-    case 3: { 
-        l->setLayerPos(b.x,b.y);
-        l->setLayerSize(cx2-b.x,cy2-b.y);
-      } break;
+    if (proportionalResize) {
+      double deltaY = cy2-b.y; if (deltaY > 0) {
+        double deltaX = deltaY * proportionalResizeAspect;
+        l->setLayerPos(b.x,b.y); l->setLayerSize(deltaX,deltaY);
+      }
+    } else {
+      switch(found) {
+      case 0: { 
+          l->setLayerPos(cx,cy);
+          l->setLayerSize(b.z-cx,b.w-cy);
+        } break;
+      case 1: { 
+          l->setLayerPos(b.x,cy);
+          l->setLayerSize(cx2-b.x,b.w-cy);
+        } break;
+      case 2: { 
+          l->setLayerPos(cx,b.y);
+          l->setLayerSize(b.z-cx,cy2-b.y);
+        } break;
+      case 3: { 
+          l->setLayerPos(b.x,b.y);
+          l->setLayerSize(cx2-b.x,cy2-b.y);
+        } break;
+      }
     }
   } else {
     Vector b = currentCanvas->boundingBox();
@@ -1071,40 +1093,33 @@ void placeCorner(double mouseX, double mouseY) {
     cy = (int)floor(cy);
     int cx2 = (int)(cx + 1);
     int cy2 = (int)(cy + 1);
-    switch(found) {
-    case 0: { 
-        currentCanvas->setBoundingPos(cx,cy);
-        currentCanvas->setBoundingSize(b.z-cx,b.w-cy);
-      } break;
-    case 1: { 
-        currentCanvas->setBoundingPos(b.x,cy);
-        currentCanvas->setBoundingSize(cx2-b.x,b.w-cy);
-      } break;
-    case 2: { 
-        currentCanvas->setBoundingPos(cx,b.y);
-        currentCanvas->setBoundingSize(b.z-cx,cy2-b.y);
-      } break;
-    case 3: { 
-        currentCanvas->setBoundingPos(b.x,b.y);
-        currentCanvas->setBoundingSize(cx2-b.x,cy2-b.y);
-      } break;
+    if (proportionalResize) {
+      double deltaY = cy2-b.y; if (deltaY > 0) {
+        double deltaX = deltaY * proportionalResizeAspect;
+        currentCanvas->setBoundingPos(b.x,b.y); currentCanvas->setBoundingSize(deltaX,deltaY);
+      }
+    } else {
+      switch(found) {
+      case 0: { 
+          currentCanvas->setBoundingPos(cx,cy);
+          currentCanvas->setBoundingSize(b.z-cx,b.w-cy);
+        } break;
+      case 1: { 
+          currentCanvas->setBoundingPos(b.x,cy);
+          currentCanvas->setBoundingSize(cx2-b.x,b.w-cy);
+        } break;
+      case 2: { 
+          currentCanvas->setBoundingPos(cx,b.y);
+          currentCanvas->setBoundingSize(b.z-cx,cy2-b.y);
+        } break;
+      case 3: { 
+          currentCanvas->setBoundingPos(b.x,b.y);
+          currentCanvas->setBoundingSize(cx2-b.x,cy2-b.y);
+        } break;
+      }
     }
   }
   shouldUpdateAll = true;
-  afterUndoPoint();
-}
-
-void mouseClickUndo() {
-  static unsigned int counter = 3;
-  if (ImGui::IsMouseDown(0)||ImGui::IsMouseDown(1)) {
-    if (isPaintAreaActive()) {
-      if (counter != 0) beforeUndoPoint();
-      counter = 0;
-    }
-  } else {
-    counter++;
-    if (counter == 2) afterUndoPoint();
-  }
 }
 
 void useToolMove() {

@@ -228,6 +228,9 @@ public:
 
 extern Gradient gradient;
 
+extern bool proportionalResize;
+extern double proportionalResizeAspect;
+
 extern double wandAlphaDistance;
 extern double wandColorDistance;
 extern bool wandByNeighbors;
