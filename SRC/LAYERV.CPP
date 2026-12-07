@@ -386,7 +386,7 @@ void drawLayerView() {
     ImGui::GetIO().MouseClicked[0] = (ImGui::GetIO().MouseClicked[0] && (l->state.imGuiActive))||(ImGui::GetIO().MouseDoubleClicked[0] && (!l->state.imGuiActive));
     if (ImGui::IsWindowHovered() && currentKey == GL_VK_F2) ImGui::GetIO().MouseClicked[0] = true;
     if (locked(l,LOCK_PERMANENT)) {ImGui::Text(">"); ImGui::SameLine();}
-    ImGui::InputText(combined(String("##LAYERVIEWCHILDNAME")+String::fromInt(i)).c_str(),l->name,LAYERNAMEMAX); toolTip("%s%s%s layer name",additional.c_str(),locked(l,LOCK_USER) ? "(locked)":"",layerTypeNames[l->type]);
+    ImGui::InputText(combined(String("##LAYERVIEWCHILDNAME")+String::fromInt(i)).c_str(),l->name,LAYERNAMEMAX); toolTip("%s%s%s%s layer name",additional.c_str(),l->toolInfo.justPaintOnAlpha ? "(by alpha)":"",locked(l,LOCK_USER) ? "(locked)":"",layerTypeNames[l->type]);
     l->state.imGuiActive = ImGui::IsItemActive();
     ImGui::GetIO().MouseClicked[0] = a;
     ImGui::SetCursorScreenPos(ImVec2(cursor.x,cursor.y));
@@ -417,6 +417,10 @@ void drawLayerView() {
     if (l->mode == LAYERMODE_WAND) {
       ImGui::GetWindowDrawList()->AddRectFilled(cursor,ImVec2(cursor.x+sidebar_width,cursor.y + CELLSIZE),0xc0ffffc0);
     }
+    if (l->toolInfo.justPaintOnAlpha) {
+      ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(cursor.x,cursor.y + CELLSIZE*3/4),ImVec2(cursor.x+sidebar_width,cursor.y + CELLSIZE),0x40ffff00);
+    }
+
     if (l->state.active) {
       ImGui::GetWindowDrawList()->AddRectFilled(cursor,ImVec2(cursor.x+sidebar_width,cursor.y + CELLSIZE),0x40000000);
     }

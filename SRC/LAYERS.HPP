@@ -489,6 +489,7 @@ public:
 
     showTilingGrid = true;
     showTilingGridIndices = true;
+    justPaintOnAlpha = false;
 
     sprintf(textEditText,"Some text");
     fontSize = 50;
@@ -525,6 +526,7 @@ public:
 
   bool showTilingGrid;
   bool showTilingGridIndices;
+  bool justPaintOnAlpha;
 
   char textEditText[MAXTEXTEDITTEXT];
   float fontSize;
@@ -558,6 +560,7 @@ public:
   S_INT("tileMapSelectedTile",(__o__)->tileMapSelectedTile);\
   S_BOOL("showTilingGrid",(__o__)->showTilingGrid);\
   S_BOOL("showTilingGridIndices",(__o__)->showTilingGridIndices);\
+  S_BOOL("justPaintOnAlpha",(__o__)->justPaintOnAlpha);\
   S_BASE64("textEditText",(__o__)->textEditText,MAXTEXTEDITTEXT);\
   S_FLOAT("fontSize",(__o__)->fontSize);\
   S_FLOAT("fontScaleX",(__o__)->fontScaleX);\

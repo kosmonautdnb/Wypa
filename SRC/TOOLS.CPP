@@ -616,6 +616,25 @@ void formSplineLayer(FormPoint &p0, FormPoint &p1, unsigned int color, int formT
   }
 }
 
+static __inline unsigned int paintOnAlpha(unsigned int background, unsigned int foreground, bool premul) {
+  int oldAlpha = (int)((background>>24) & 255);
+  if (premul) {
+    int newAlpha = (int)((foreground>>24) & 255); if (newAlpha == 0) return background;
+    float t = (float)oldAlpha/(float)newAlpha;
+    int r = (int)((foreground & 255)*t);
+    int g = (int)(((foreground>>8) & 255)*t);
+    int b = (int)(((foreground>>16) & 255)*t);
+    if (r < 0) r = 0;
+    if (g < 0) g = 0;
+    if (b < 0) b = 0;
+    if (r > 255) r = 255;
+    if (g > 255) g = 255;
+    if (b > 255) b = 255;
+    return (r)|(g<<8)|(b<<16)|(oldAlpha<<24);
+  }
+  return (foreground & 0x00ffffff)|(oldAlpha<<24);
+}
+
 void bakeFormsIntoLayer(Layer *l, int formType) {
   if (l == NULL) return;
   if (locked(l,LOCK_PIXELS) && (formType == FORM_LINES || formType == FORM_FILLED)) return;
@@ -657,10 +676,12 @@ void bakeFormsIntoLayer(Layer *l, int formType) {
           }
           float brightness = (float)count / (float)(scaleUp*scaleUp-1);
           if (brightness > 0) {
+            unsigned int col = l->pixels[i];
             switch(fillMode) {
               case PAINTMODE_NORMAL: {l->pixels[i] = applyPixel_(l->pixels[i], brightness);} break;
               default: {l->pixels[i] = getPaintModeColor_(l->pixels[i], getUIntColor(foregroundColor), fillMode, brightness, l->mode == LAYERMODE_PREMULTIPLIEDALPHA);} break;
             }
+            if (l->toolInfo.justPaintOnAlpha) l->pixels[i] = paintOnAlpha(col, l->pixels[i], l->mode == LAYERMODE_PREMULTIPLIEDALPHA);
           }
         }
       }
@@ -700,10 +721,13 @@ void bakeFormsIntoLayer(Layer *l, int formType) {
             } break;
             case FORM_FILLED: {
               if (brightness > 0) {
+                unsigned int col = l->pixels[i];
                 switch(fillMode) {
                   case PAINTMODE_NORMAL: {l->pixels[i] = applyPixel_(l->pixels[i], brightness);} break;
                   default: {l->pixels[i] = getPaintModeColor_(l->pixels[i], getUIntColor(foregroundColor), fillMode, brightness, l->mode == LAYERMODE_PREMULTIPLIEDALPHA);} break;
                 }
+                if (l->toolInfo.justPaintOnAlpha) l->pixels[i] = paintOnAlpha(col, l->pixels[i], l->mode == LAYERMODE_PREMULTIPLIEDALPHA);
+
               }
             } break;
             case FORM_SELECTION: {l->pixelStates[i] &= ~PIXELSTATE_SELECTED; if (brightness > 0) l->pixelStates[i] |= PIXELSTATE_SELECTED;} break;
@@ -1826,10 +1850,12 @@ void useToolFill() {
     }
     unsigned int f = getUIntColor(foregroundColor);
     for (int i = 0; i < l->width*l->height; i++) if (l->pixelStates[i] & PIXELSTATE_TEMP) {
+      unsigned int col = l->pixels[i];
       switch(fillMode) {
         case PAINTMODE_NORMAL: {l->pixels[i] = applyPixel(l->pixels[i], 1);} break;
         default: {l->pixels[i] = getPaintModeColor(l->pixels[i], f, fillMode, 1, l->mode == LAYERMODE_PREMULTIPLIEDALPHA);} break;
       }
+      if (l->toolInfo.justPaintOnAlpha) l->pixels[i] = paintOnAlpha(col, l->pixels[i], l->mode == LAYERMODE_PREMULTIPLIEDALPHA);
     }
     addUsedColor(foregroundColor);
   } else {
@@ -2553,7 +2579,9 @@ void paintSelection(float opacity) {
       if (locked(l,LOCK_PIXELS)) continue;
       for (int i = 0; i < l->width * l->height; i++) {
         if (l->pixelStates[i] & PIXELSTATE_SELECTED) {
+          unsigned int col = l->pixels[i];
           l->pixels[i] = applyPixel(l->pixels[i], opacity);
+          if (l->toolInfo.justPaintOnAlpha) l->pixels[i] = paintOnAlpha(col, l->pixels[i], l->mode == LAYERMODE_PREMULTIPLIEDALPHA);
         }
       }
       shouldUpdateAll = true;
@@ -2800,6 +2828,8 @@ void useToolPainting() {
       if (pigment != NULL) {pm = pigment->transform.transformation * inverse2(paintToolLayer->transform.transformation);}
     }
 
+    bool lockAlpha = paintToolLayer->toolInfo.justPaintOnAlpha;
+    bool premul = paintToolLayer->mode == LAYERMODE_PREMULTIPLIEDALPHA;
     for (int y = layerUpdateY0; y < layerUpdateY1; y++) {
       for (int x = layerUpdateX0; x < layerUpdateX1; x++) {
         int p = x + y * paintToolLayer->width;
@@ -2831,8 +2861,9 @@ void useToolPainting() {
             case TOOL_PENCIL: {
               switch(paintMode) {
                 case PAINTMODE_NORMAL: {paintToolLayer->pixels[p] = applyPixel(col, value * brush->opacity);} break;
-                default: {paintToolLayer->pixels[p] = getPaintModeColor(col, getUIntColor(foregroundColor), paintMode, value * brush->opacity,paintToolLayer->mode == LAYERMODE_PREMULTIPLIEDALPHA);} break;
+                default: {paintToolLayer->pixels[p] = getPaintModeColor(col, getUIntColor(foregroundColor), paintMode, value * brush->opacity,premul);} break;
               }
+              if (lockAlpha) paintToolLayer->pixels[p] = paintOnAlpha(col, paintToolLayer->pixels[p], premul);
             } break;
             case TOOL_ERASER: {
               int ad = (col>>24) & 255;

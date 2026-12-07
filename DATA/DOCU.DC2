@@ -676,6 +676,11 @@
       "modificable anymore. Be aware that some layers are locked" _N_
       "by default due to their type." _N_
     "}" _N_
+    "Paint by alpha{" _N_
+      "The current active single layer gets marked as just paint" _N_
+      "where it is not transparent. So to say the transparency" _N_
+      "state is kept whilst painting just onto the colors." _N_
+    "}" _N_
   "}" _N_
   "Selection{" _N_
     "Selections are per layer. So to say if you select something on a" _N_

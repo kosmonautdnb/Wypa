@@ -414,6 +414,10 @@ void drawMenuBar() {
         if (ImGui::BeginMenu("Lock/unlock layer(s)")) {
           if (ImGui::MenuItem("Lock layer(s)",NULL,false,one)) {currentCanvas->lockLayers(true);}
           if (ImGui::MenuItem(oneLocked ? "*Unlock layer(s)##DRAWMENUBARUNLOCK" : "Unlock layer(s)##DRAWMENUBARUNLOCK",NULL,false,one)) {currentCanvas->lockLayers(false);}
+          ImGui::Separator();
+          bool valid = count==1 && currentCanvas->getActiveLayer()!=NULL;
+          bool opaque = valid && currentCanvas->getActiveLayer()->toolInfo.justPaintOnAlpha;
+          if (ImGui::MenuItem(opaque ? "*Paint by alpha##DRAWMENUBAROPAQUE": "Paint by alpha##DRAWMENUBAROPAQUE",NULL,false,valid)) {currentCanvas->getActiveLayer()->toolInfo.justPaintOnAlpha = !currentCanvas->getActiveLayer()->toolInfo.justPaintOnAlpha;}
           ImGui::EndMenu();
         }
         ImGui::EndMenu();
