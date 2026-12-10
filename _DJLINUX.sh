@@ -1,16 +1,18 @@
 #!/bin/bash
 
-# you need to setup your djgpp here
+# This file is to enable cross compilation by Linux for Dos.
+# So to say, it is not possible to start the resulting exe with Linux,
+# it will be just compiled for Dos and successive be startable on Dos/FreeDOS.
+
+# This file may not be maintained since I am not using Linux for compiling.
+# So to say maybe some yet needed files are not included here.
+# Maybe you would have to alter this file later(now) slightly for you.
+
+# You most likely need to setup your djgpp here
 source /c/msys64/home/djgpp/setenv
 
 MOPTIONS="-c -O3 -w -ISRC/STL -ISRC/IMGUI"
 DJPP=g++
-
-# This file may not be maintained since I am not using Linux for compiling.
-# So to say maybe some needed single files are not included here.
-# Maybe you have to alter this file slightly for you.
-# You may encounter case sensitivity issues in the C++ files. I can't correct
-# them here, my Windows installation seems to not support case sensitive folders.
 
 rm -r OBJ
 mkdir OBJ
@@ -123,7 +125,7 @@ $DJPP @OBJ/LINK.LNK
 
 rm -r OBJ
 
-# YOU MAY CRUNCH WYPA_D.EXE WITH UPX
+# YOU MAY CRUNCH WYPA_L.EXE WITH UPX
 # TO GET IT ON A SINGLE 1.44MB FLOPPY INCLUDING FreeDOS (SYS A:) AND CWSDPMI.EXE
 # REMEMBER YOU WOULD NEED AT LEAST THE DATA\ICONS\ FOLDER, TOO.
 # AND MAYBE THE SPLASH.PNG IN DATA\
