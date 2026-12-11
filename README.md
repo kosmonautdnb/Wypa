@@ -40,6 +40,10 @@ If you use DJGPP, be aware, that more recent DJGPPs may bring a lot more of perf
 
 The newest **DJGPP** here is around **3 times** faster than WatcomC++11.  
 
+If you are on **Linux** and want to cross compile Wypa for Dos, just use **_DJLINUX.sh** for building the Dos exe file.
+
+You may even compile it on Windows and start it on Windows, there is a basic/tiny conversion layer for Windows already implemented.
+
 ## Memory and performance
 
 Please be aware that Wypa needs a lot of memory, as stated in the inapp documentation and needs a fairly fast PC. It may already run well with an **around 1600Mhz** setup.
@@ -57,7 +61,7 @@ Generally it is not suitable to run Wypa in an emulation like DosBOX (or DosBOX-
 Wypa is written in a most simple C++ dialect. It even runs with compilers from the 90s (WatcomC11). It should be no problem to port it to any platform you like. There is a simple demo of porting it already included in main.cpp. Mainly the file operations may need another porting (dos.cpp). If you need a tiny/lightweight paint program for your platform, maybe Wypa is worth a look. Actually it is not only restricted to FreeDOS.
 
 #  
-The original WatcomGL repository lives at: https://github.com/kosmonautdnb/Wypa.git
+The original Wypa repository lives at: https://github.com/kosmonautdnb/Wypa.git
 ### (c)2026 by Stefan Mader of Puls4r
 
 
