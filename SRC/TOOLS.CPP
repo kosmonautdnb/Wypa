@@ -1150,10 +1150,10 @@ void useToolMove() {
 
   if (!ImGui::GetIO().WantCaptureKeyboard) {
     double moveX = 1, moveY = 1;
-    if (shift) {
-      moveX=currentCanvas->gridStepX;
-      moveY=currentCanvas->gridStepY;
-    }
+    //if (shift) { this doesn't work, numpad enables cursor movement by shift
+    //  moveX=currentCanvas->gridStepX;
+    //  moveY=currentCanvas->gridStepY;
+    //}
     double x = 0, y = 0;
     switch(currentKey) {
       case '4': {x=-moveX;} break;

@@ -274,8 +274,8 @@ void drawToolMoveView() {
     int k;
     if (ctrl) ImGui::Text("Place corners");
     else
-    if (shift) ImGui::Text("Move fast");
-    else
+    //if (shift) ImGui::Text("Move fast"); this doesn't work, numpad enables cursor movement with shift
+    //else
     if (ImGui::IsMouseDown(0) && isPaintAreaActive()) ImGui::Text("Move");
     else
     if (ImGui::IsMouseDown(1)) ImGui::Text("Rotate");
@@ -304,12 +304,6 @@ void drawToolMoveView() {
           l->setLayerSize(r,k); shouldUpdateAll = true;
         } if (notInt(b.w-b.y)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
       }
-      ImGui::Text("Proportional"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLMOVEVIEWPROPORTIONAL",&proportionalResize)) {
-        if (proportionalResize) {
-          if ((b.w-b.y)!=0) proportionalResizeAspect = (b.z-b.x)/(b.w-b.y); else proportionalResize = false;
-          if (proportionalResizeAspect == 0) proportionalResize = false;
-        }
-      } else toolTip("Locks width/height ratio, successive uses may change the ratio");
       if (roundButton("Clean rotation",true)) {beforeUndoPoint(); l->normalizeRotation(true); afterUndoPoint();} else toolTip("Removes sheering and restores aspect ratio of layer");
       ImGui::Separator();
       float k2 = (float)l->getAngleDegrees(); ImGui::Text("Layer rotation"); if (ImGui::InputFloat("##DRAWTOOLMOVEVIEWROTATION",&k2)) {if(k2<0) k2=0; if (k2>360) k2 = 360;l->setAngleDegrees(k2);shouldUpdateAll = true;} else toolTip("Change layer rotation");
@@ -359,12 +353,6 @@ void drawToolMoveView() {
           currentCanvas->setBoundingSize(r,k); shouldUpdateAll = true;
         } if (notIntHeight(selected)) {ImGui::SameLine(); ImGui::Text("!"); somethingToFit = true;} else toolTip("Change layers height");
       }
-      ImGui::Text("Proportional"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLBOUNDINGPROPORTIONAL",&proportionalResize)) {
-        if (proportionalResize) {
-          if ((b.w-b.y)!=0) proportionalResizeAspect = (b.z-b.x)/(b.w-b.y); else proportionalResize = false;
-          if (proportionalResizeAspect == 0) proportionalResize = false;
-        }
-      } else toolTip("Locks width/height ratio, successive uses may change the ratio");
       float k2 = (float)currentCanvas->getBoundingAngleDegrees(); ImGui::Text("Bounding rotation"); if (ImGui::InputFloat("##DRAWTOOLNOUNDINGROTATION",&k2)) {if(k2<0) k2=0; if (k2>360) k2 = 360;currentCanvas->setBoundingAngleDegrees(k2);shouldUpdateAll = true;} toolTip("Change layer rotation");
       if (roundButton("Fit boundings##DRAWTOOLMOVEVIEWFITTOCANVAS",somethingToFit)) {
         proportionalResize = false;
@@ -376,6 +364,22 @@ void drawToolMoveView() {
         currentCanvas->snapToGrid();
       } else toolTip("Arange in grid");
     }
+    ImGui::Separator();
+    ImGui::Text("Left button");
+    ImGui::Text(" to move");
+    ImGui::Text("");
+    ImGui::Text("Left button+ctrl");
+    ImGui::Text(" to scale");
+    ImGui::Text(" (place corners)");
+    ImGui::Text(" proportional"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLMOVEVIEWPROPORTIONAL",&proportionalResize)) {
+      if (proportionalResize) {
+        if ((b.w-b.y)!=0) proportionalResizeAspect = (b.z-b.x)/(b.w-b.y); else proportionalResize = false;
+        if (proportionalResizeAspect == 0) proportionalResize = false;
+      }
+    } else toolTip("Locks width/height ratio, successive uses may change the ratio");
+    ImGui::Text("");
+    ImGui::Text("Right button");
+    ImGui::Text(" to rotate");
   }
 }
 
