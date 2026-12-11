@@ -1947,6 +1947,8 @@ void dialogHotkeys(bool openIt) {
   HOTKEY_ROTATECANVAS
   HOTKEY_ZOOMIN
   HOTKEY_ZOOMOUT
+  HOTKEY_LAYERUNDERMOUSE
+  HOTKEY_SELECTUNDER
   HOTKEY_TOOL_SELECTION
   HOTKEY_TOOL_MOVE
   HOTKEY_TOOL_WAND
@@ -1965,7 +1967,6 @@ void dialogHotkeys(bool openIt) {
   HOTKEY_TOOL_TILING
   HOTKEY_TOOL_OVERLAYS
   HOTKEY_TOGGLE_PALETTE
-  HOTKEY_LAYERUNDERMOUSE
   HOTKEY_SELECTNONE
   HOTKEY_SELECTALL
   HOTKEY_INVERTSELECTION
@@ -1988,7 +1989,6 @@ void dialogHotkeys(bool openIt) {
   HOTKEY_REFRESH
   HOTKEY_LAYERVISIBLE
   HOTKEY_CAPTUREMOUSE
-  HOTKEY_SELECTUNDER
   ImGui::EndChild();
   ImGui::Text("You can press <CTRL> on sliders to enter a value");
   ImGui::Text("You can exit at any time (without warning) with <CTRL>+<ESC>");

@@ -2180,13 +2180,19 @@ void Layer::setAngleDegrees(double degrees) {
 }
 
 void Layer::normalizeRotation(bool keepScale) {
-  Matrix m = transform.transformation; Vector c0(m.m[0*4+0],m.m[1*4+0]); Vector c1(m.m[0*4+1],m.m[1*4+1]);
+  int w = width; int h = height; if (type == LAYERTYPE_TILEMAP) {Layer *l2 = currentCanvas->getLayerById(tileSourceLayerId); if (l2 != NULL) {w *= l2->toolInfo.tilingWidth; h *= l2->toolInfo.tilingHeight;}}  
+  Vector c((double)w/2.0,(double)h/2.0,0);
+  Vector centerBefore = inverse2(transform.transformation) * c;
+  Matrix m = transform.transformation; 
+  Vector c0(m.m[0*4+0],m.m[1*4+0]); Vector c1(m.m[0*4+1],m.m[1*4+1]);
   double l0 = length(c0); double l1 = length(c1); c0.normalize(); c1.normalize();
   Vector cross_ = cross(c0,c1); Vector c2 = cross(cross_,c0); c2.normalize();
   double l = l0; if (l1 < l0) l = l1;
   if (keepScale) {c0 *= l; c2 *= l;}
   transform.transformation.m[0*4+0] = c0.x; transform.transformation.m[1*4+0] = c0.y;
   transform.transformation.m[0*4+1] = c2.x; transform.transformation.m[1*4+1] = c2.y;
+  Vector centerAfter = inverse2(transform.transformation) * c;
+  Vector move = centerAfter - centerBefore; Matrix mv; mv.translate(Vector(move.x,move.y)); transform.transformation = transform.transformation * mv;
   transform.update(); shouldUpdateAll = true;
 }
 

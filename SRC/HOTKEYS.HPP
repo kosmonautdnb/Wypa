@@ -42,7 +42,7 @@
 #define HOTKEY_TOOL_TILING HOTKEY('i',false,false,"<i> Tiling tool")
 #define HOTKEY_TOOL_OVERLAYS HOTKEY('d',false,false,"<d> Overlay tool")
 #define HOTKEY_TOGGLE_PALETTE HOTKEY('q',false,false,"<q> Palette/colorwheel")
-#define HOTKEY_LAYERUNDERMOUSE HOTKEY('a',false,false,"<a> Select layer under mouse")
+#define HOTKEY_LAYERUNDERMOUSE HOTKEY('a',false,false,"<a> Select layer under mouse by transparency")
 #define HOTKEY_SELECTNONE HOTKEY('N',false,false,"SHIFT<N> Select none")
 #define HOTKEY_SELECTALL HOTKEY('A',false,false,"SHIFT<A> Select all")
 #define HOTKEY_INVERTSELECTION HOTKEY('I',false,false,"SHIFT<I> Invert selection")
@@ -69,7 +69,7 @@
 #define HOTKEY_REFRESH HOTKEY(' ',false,false,"SPACE refresh whole paint area")
 #define HOTKEY_LAYERVISIBLE HOTKEY('v',false,false,"<v> Toggle visibility of active layer")
 #define HOTKEY_CAPTUREMOUSE HOTKEY(GL_VK_F1,false,false,"<F1> capture / uncapture mouse in window")
-#define HOTKEY_SELECTUNDER HOTKEY('.',false,false,"<.> select layer under mouse by transparency (double press = multiple layers)")
+#define HOTKEY_SELECTUNDER HOTKEY('.',false,false,"<.> Switch through layers under mouse by transparency (double press)")
 
 void initHotkeys();
 void freeHotkeys();
