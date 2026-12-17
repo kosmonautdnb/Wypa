@@ -5762,7 +5762,7 @@ void blitCanvas() {
           lx = (int)(x*aspect); 
           ly = y;
         }
-        int a = (col>>24) & 0xff; int aadd = ((((lx>>2)+(ly>>2))&1) ? 64 : 128)*(255-a);
+        int a = (col>>24) & 0xff; int aadd = ((((lx>>2)+(ly>>2))&1) ? 64 : 128)*(255-a); if (fullScreen) {aadd = 0;}
         int r = ((col & 255)*a+aadd)/255;
         int g = (((col>>8) & 255)*a+aadd)/255;
         int b = (((col>>16) & 255)*a+aadd)/255;
