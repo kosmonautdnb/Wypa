@@ -278,10 +278,13 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Redo",NULL,false,availableRedos>0)) {redo();}
           ImGui::Separator();
         }
-        if (ImGui::MenuItem("Fill selection",NULL,false,count > 0)) {beforeUndoPoint();paintSelection(1.f);afterUndoPoint();}
+        if (ImGui::MenuItem("Copy","CTRL<c>")) {currentCanvas->copy();}
+        if (ImGui::MenuItem("Paste","CTRL<v>",false,copyLayer != NULL)) {currentCanvas->paste();}
+        ImGui::Separator();
+        if (ImGui::MenuItem("Fill selection","<INS>",false,count > 0)) {beforeUndoPoint();paintSelection(1.f);afterUndoPoint();}
         if (ImGui::MenuItem("Fill selection with direct color",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(getUIntColor(foregroundColor));afterUndoPoint();}
         if (ImGui::MenuItem("Fill selection with direct alpha",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithAlpha((unsigned char)(getUIntColor(foregroundColor)>>24));beforeUndoPoint();}
-        if (ImGui::MenuItem("Erase selection",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(0x00000000);afterUndoPoint();}
+        if (ImGui::MenuItem("Erase selection","<DEL>",false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(0x00000000);afterUndoPoint();}
         ImGui::Separator();
         if (ImGui::MenuItem("Antialias selected",NULL,false,hasSelection)) {beforeUndoPoint();currentCanvas->antialiasSelected();afterUndoPoint();}
         ImGui::Separator();
@@ -428,9 +431,9 @@ void drawMenuBar() {
         UNUSED(one);
         int count = 0;
         for (int i = 0; i < (int)currentCanvas->layers.size(); i++) if (currentCanvas->layers[i]->state.selected || currentCanvas->layers[i]->state.active) {one = true; count++;}
-        if (ImGui::MenuItem("Select all")) {beforeUndoPoint();currentCanvas->selectAll();afterUndoPoint();}
-        if (ImGui::MenuItem("Select none")) {beforeUndoPoint();currentCanvas->selectNone(true);afterUndoPoint();}
-        if (ImGui::MenuItem("Invert selection")) {beforeUndoPoint();currentCanvas->invertSelection();afterUndoPoint();}
+        if (ImGui::MenuItem("Select all","SHIFT<A>")) {beforeUndoPoint();currentCanvas->selectAll();afterUndoPoint();}
+        if (ImGui::MenuItem("Select none","SHIFT<N>")) {beforeUndoPoint();currentCanvas->selectNone(true);afterUndoPoint();}
+        if (ImGui::MenuItem("Invert selection","SHIFT<I>")) {beforeUndoPoint();currentCanvas->invertSelection();afterUndoPoint();}
         ImGui::Separator();
         if (ImGui::MenuItem("Expand/shrink selection")) {dialogExpandShrinkSelection(true);}
         if (ImGui::MenuItem("Select by alpha")) {dialogSelectByAlpha(true);}
@@ -478,8 +481,8 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Rotate canvas by -45 degrees")) {currentCanvas->control.addAngle(currentCanvas,-45);}
           ImGui::EndMenu();
         }
-        if (ImGui::MenuItem("Zoom in (+)")) {currentCanvas->control.zoomBy(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,zoomStep);}
-        if (ImGui::MenuItem("Zoom out (-)")) {currentCanvas->control.zoomBy(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,1.f/zoomStep);}
+        if (ImGui::MenuItem("Zoom in","<+>")) {currentCanvas->control.zoomBy(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,zoomStep);}
+        if (ImGui::MenuItem("Zoom out","<->")) {currentCanvas->control.zoomBy(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,1.f/zoomStep);}
         ImGui::Separator();
         if (ImGui::BeginMenu("View locations")) {
           static bool wasStored = false;
@@ -505,9 +508,10 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Animated fitting button",NULL,showSomethingToFitAnim)) {showSomethingToFitAnim = !showSomethingToFitAnim;}
           ImGui::Separator();
           if (ImGui::MenuItem("Show fields with same color",NULL,sameColorFieldsOn)) {sameColorFieldsOn = !sameColorFieldsOn; shouldUpdateAll = true;}
-          if (sameColorFieldsOn) ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(),0x800000ff);
+          if (sameColorFieldsOn) ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(),0x400000ff);
           ImGui::EndMenu();
         }
+        if (sameColorFieldsOn) ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(),0x400000ff);
         ImGui::Separator();
         if (ImGui::BeginMenu("Color wheel appearance")) {
           if (ImGui::MenuItem("Vintage color wheel",NULL,alternativeColorWheel)) {alternativeColorWheel = !alternativeColorWheel;reGenColorWheel();}
@@ -515,14 +519,15 @@ void drawMenuBar() {
           ImGui::EndMenu();
         }
         ImGui::Separator();
+        int colorMixingMode = (subtractiveColors ? 2 : 0) + (subtractiveCMYK ? 1 : 0);
         if (ImGui::BeginMenu("Color transfer functions")) {
-          int colorMixingMode = (subtractiveColors ? 2 : 0) + (subtractiveCMYK ? 1 : 0);
           if (ImGui::MenuItem("Clay color mixing (opacity)",NULL,colorMixingMode == 2)) {if (colorMixingMode != 2) colorMixingMode = 2; else colorMixingMode = 0; subtractiveCMYK = false; shouldUpdateAll = true;}
           if (ImGui::MenuItem("Glaze color mixing (opacity)",NULL,colorMixingMode == 3)) {if (colorMixingMode != 3) colorMixingMode = 3; else colorMixingMode = 0; shouldUpdateAll = true;}
           subtractiveColors = colorMixingMode & 2 ? true : false;
           subtractiveCMYK = colorMixingMode & 1 ? true : false;
           ImGui::EndMenu();
         }
+        if (colorMixingMode != 0) ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(), 0x400000ff);
         ImGui::Separator();
         if (ImGui::BeginMenu("Special")) {
           if (ImGui::MenuItem("Show only selected layer(s) selection",NULL,showOnlyActiveLayersSelection)) {showOnlyActiveLayersSelection = !showOnlyActiveLayersSelection; shouldUpdateAll = true;}

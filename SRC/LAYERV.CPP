@@ -236,11 +236,13 @@ void drawLayerView() {
     currentCanvas->justSingle = !currentCanvas->justSingle;
     shouldUpdateAll = true;
   } else toolTip("Show only the selected layer");
+  if (currentCanvas->justSingle) ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(), 0x400000ff);
   ImGui::SameLine();
   if (roundButton(currentCanvas->hilightSelection?"Don't darken##LAYERVIEWHILIGHT":"Darken others##LAYERVIEWHILIGHT",true)) {
     currentCanvas->hilightSelection = !currentCanvas->hilightSelection;
     shouldUpdateAll = true;
   } else toolTip("Darken all non selected layer(s)");
+  if (currentCanvas->hilightSelection) ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(), 0x400000ff);
 
 #define CELLSIZE 24
 #define GROUPCELLSIZE 17
