@@ -137,13 +137,15 @@ void drawToolWandView() {
       if (controlKeyId == (CONTROLKEY_SHIFT|CONTROLKEY_CTRL)) {ImGui::Text("Mul selection");} 
     else
     ImGui::Text("");
+    ImGui::Text("Surrounding"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLWANDVIEWNEIGHBORS",&wandByNeighbors)) {} else toolTip("Use only surrounding areas");
     if (l->type != LAYERTYPE_TILEMAP) {
       float k;
       k = (float)wandColorDistance; ImGui::Text("Color distance"); if (ImGui::SliderFloat("##DRAWTOOLWANDVIEWCOLORDISTANCE",&k,0,256)) {wandColorDistance = k;} else toolTip("Sameness value for color");
       k = (float)wandAlphaDistance; ImGui::Text("Alpha distance"); if (ImGui::SliderFloat("##DRAWTOOLWANDVIEWALPHADISTANCE",&k,0,256)) {wandAlphaDistance = k;} else toolTip("Sameness value for transparency");
     }
+    ImGui::Separator();
     if (roundButton("By paint color##DRAWTOOLWANDVIEWPAINTCOLOR",true)) selectByColor(l, getUIntColor(foregroundColor));
-    ImGui::Text("Surrounding"); ImGui::SameLine(); if (ImGui::Checkbox("##DRAWTOOLWANDVIEWNEIGHBORS",&wandByNeighbors)) {} else toolTip("Use only surrounding areas");
+    ImGui::Separator();
     Layer *w = currentCanvas->getWandLayerForLayer(l);
     if (w != NULL) {
       ImGui::Text("Use wand layer"); if (wandLayerOn) {ImGui::GetWindowDrawList()->AddRectFilled(ImGui::GetItemRectMin(),ImGui::GetItemRectMax(),0x800000ff);}
