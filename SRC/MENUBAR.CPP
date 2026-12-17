@@ -477,8 +477,8 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Zoom to 200%")) {currentCanvas->control.zoomTo(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,200.f);}
           ImGui::Separator();
           if (ImGui::MenuItem("Canvas rotation to 0 degrees",NULL,false,currentCanvas->control.rotation != 0)) {currentCanvas->control.rotation = 0; shouldUpdateAll = true;}
-          if (ImGui::MenuItem("Rotate canvas by +45 degrees")) {currentCanvas->control.addAngle(currentCanvas,45);}
-          if (ImGui::MenuItem("Rotate canvas by -45 degrees")) {currentCanvas->control.addAngle(currentCanvas,-45);}
+          if (ImGui::MenuItem("Rotate canvas by +45 degrees")) {currentCanvas->control.addAngle(currentCanvas,45);} else toolTip("You can rotate freely by pressing ALT+SHIFT and move the mouse");
+          if (ImGui::MenuItem("Rotate canvas by -45 degrees")) {currentCanvas->control.addAngle(currentCanvas,-45);} else toolTip("You can rotate freely by pressing ALT+SHIFT and move the mouse");
           ImGui::EndMenu();
         }
         if (ImGui::MenuItem("Zoom in","<+>")) {currentCanvas->control.zoomBy(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,zoomStep);}
