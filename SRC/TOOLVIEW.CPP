@@ -1276,6 +1276,9 @@ void drawToolTextView() {
   if (roundButton("Add font",true)) {dialogLoadSave(true,DIALOG_ADDFONT);} else toolTip("Load a .ttf font");
   if (roundButton("Save font",l->toolInfo.fontId != 0)) {saveFontId = l->toolInfo.fontId; dialogLoadSave(true,DIALOG_SAVEFONT);} else toolTip("Save the selected .ttf font");
   ImGui::Text("Fonts [%d]",fonts.size()); toolTip("Currently active font count");
+  if (l->toolInfo.fontId == 0) {
+    ImGui::TextColored(ImVec4(1,0,0,1),"Select font");
+  }
   ImGui::BeginChild("DRAWTOOLTEXTVIEWFONTS",ImVec2((float)toolview_width,200));
   String fileName = "";
   for (int i = 0; i < (int)fonts.size(); i++) {
@@ -1290,6 +1293,9 @@ void drawToolTextView() {
     if (f->id == l->toolInfo.fontId) {fileName = f->fileName; ImGui::GetWindowDrawList()->AddRectFilled(minB,maxB,0x40ffff00);}
   }
   ImGui::EndChild();
+  if (l->toolInfo.fontId == 0) {
+    return;
+  }
   if (!fileName.empty()) ImGui::Text("%s",(fileName.last(16)).c_str()); 
   LayerAdditionalToolInfo *ati = &l->toolInfo;
   toolTip("The .ttf font filename");
