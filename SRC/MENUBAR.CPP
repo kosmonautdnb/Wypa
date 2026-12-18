@@ -123,6 +123,7 @@ void horzSep() {
 
 void drawMenuBar() {
   static int screenShot = 0;
+  static int red = 0; if (red > 0) red--;
   if (screenShot > 0) {
     screenShot--;
     if (screenShot == 0) takeScreenShot();
@@ -144,7 +145,8 @@ void drawMenuBar() {
     ImGui::Image((ImTextureID)0,ImVec2((float)(svg->w+7*5),(float)svg->h),ImVec2(0,0),ImVec2(0,0),ImVec4(0,0,0,0));
     if (ImGui::IsItemHovered()&&ImGui::IsMouseClicked(0)) {dialogAbout(true);}
     cursor.y += 1;
-    ImGui::GetWindowDrawList()->AddImage((ImTextureID)svg->glHandle,ImVec2(cursor.x+0,cursor.y+0),ImVec2(cursor.x+svg->w,cursor.y+svg->h),ImVec2(0,0),ImVec2(1,1),0xff808080);
+    ImGui::GetWindowDrawList()->AddImage((ImTextureID)svg->glHandle,ImVec2(cursor.x+0,cursor.y+0),ImVec2(cursor.x+svg->w,cursor.y+svg->h),ImVec2(0,0),ImVec2(1,1),red>0&&red<10 ? 0xff0000c0:0xff808080);
+    if (ImGui::IsMouseHoveringRect(ImVec2(cursor.x+0,cursor.y+0),ImVec2(cursor.x+svg->w,cursor.y+svg->h))) red = 20;
     toolTip("Info: Wypa version %d.%02d", version / 100, version % 100);
     ImGui::SameLine();
     cursor2.x += svg->w+3;

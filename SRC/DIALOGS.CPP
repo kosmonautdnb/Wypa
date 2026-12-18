@@ -261,7 +261,9 @@ void dialogAbout(bool openIt) {
     "Build date: " __DATE__ "\n"
     "Build time: " __TIME__ "\n"
     "Build type: %s\n"
+    "------------------------------------\n"
     "Version: %d.%02d\n"
+    " \"%s\"\n"
     "------------------------------------\n"
     "Wypa is not coded very \"good\".\n"
     "It's just a proof of concept, since there\n"
@@ -277,7 +279,7 @@ void dialogAbout(bool openIt) {
     "------------------------------------\n"
     "Newest version to be found here:\n"
     "www.github.com/kosmonautdnb/wypa\n"
-  , buildType.c_str(), version / 100, version % 100
+  , buildType.c_str(), version / 100, version % 100, versionDesc
   );
   ImGui::Separator();
   if (ImGui::Button("Close##DIALOGABOUTCLOSE")) {
