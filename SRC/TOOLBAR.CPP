@@ -46,7 +46,7 @@ const char *toolNames[TOOL_COUNT] = {"No tool","Selection","Pencil","Paintbrush"
 int toolStates[TOOL_COUNT]; double toolHighlightDuration[TOOL_COUNT]; // just for fun
 
 void initToolBar() {
-  for (int i = 0; i < TOOL_COUNT; i++) {toolStates[i] = 4; toolHighlightDuration[i] = 0;}
+  for (int i = 0; i < TOOL_COUNT; i++) {toolStates[i] = 0; toolHighlightDuration[i] = 0;}
 }
 
 void freeToolBar() {
@@ -73,6 +73,8 @@ bool imageButton(const char *svgName, const char *id, bool selected, bool hiligh
   ImGui::PopID();
   return ret;
 }
+
+int noHighlight = 0;
 
 bool toolBarButton(const char *svgName, int toolIndex) {
   bool highlighted = false;
@@ -112,7 +114,7 @@ bool toolBarButton(const char *svgName, int toolIndex) {
       }
     }
   }
-  if (currentCanvas->layers.size()==0) disabled = true;
+  if (currentCanvas->layers.size()==0) {disabled = true;}
   if (selected && disabled) {switchTool(TOOL_NONE);}
 
   bool ret = imageButton(svgName, combined(String("##TOOLBARBUTTONINDEXI")+String::fromInt(toolIndex)).c_str(), selected, highlighted, disabled);
@@ -127,8 +129,10 @@ bool toolBarButton(const char *svgName, int toolIndex) {
     }
     int state = (selected ? 1 : 0) + (highlighted ? 2 : 0) + (disabled ? 4 : 0) + (mouseOver ? 8 : 0);
     if (state != toolStates[toolIndex]) {
-      if ((state & 4) != (toolStates[toolIndex] & 4)) toolHighlightDuration[toolIndex] = 1.0;
-      if ((state & 8) != (toolStates[toolIndex] & 8)) {if (state & 8) {toolHighlightDuration[toolIndex] = 1.0;}}
+      if (noHighlight == 0) {
+        if ((state & 4) != (toolStates[toolIndex] & 4)) toolHighlightDuration[toolIndex] = 1.0;
+        if ((state & 8) != (toolStates[toolIndex] & 8)) {if (state & 8) {toolHighlightDuration[toolIndex] = 1.0;}}
+      }
       toolStates[toolIndex] = state;
     }
   }
@@ -159,6 +163,8 @@ void drawAdditionalQuad() {
 }
 
 void drawToolBar() {
+  if (currentCanvas->layers.size()==0) {noHighlight = 3;}
+  if (noHighlight > 0) noHighlight--;
   if (!fullScreen) {
     ImGui::SetNextWindowPos(ImVec2(0,(float)menuBar_height));
     ImGui::PushStyleColor(ImGuiCol_WindowBg,ImVec4(0.7f,0.7f,0.7f,1));
