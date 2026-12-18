@@ -2251,10 +2251,13 @@ bool tilingOn = false;
 void drawTool(Layer *layer, Brush *brush,double canvasX, double canvasY, double angle, bool justSelection, bool paintJustIntoOutline, bool pencil) {
   if (locked(layer,LOCK_PIXELS)) return;
 
-  double xs = (rand() & 1023)/1023.0*2.0-1.0;
-  double ys = (rand() & 1023)/1023.0*2.0-1.0;
-  canvasX += xs * brush->randomX * toolAspectX;
-  canvasY += ys * brush->randomY * toolAspectY;
+  double a = (angle >= 0 ? angle : 0) - brush->rotation * PI / 180.0;
+  double xs2 = ((rand() & 1023)/1023.0*2.0-1.0) * brush->randomX;
+  double ys2 = ((rand() & 1023)/1023.0*2.0-1.0) * brush->randomY;
+  double xs = xs2 * cos(a) + ys2 * sin(a);
+  double ys = -xs2 * sin(a) + ys2 * cos(a);
+  canvasX += xs * toolAspectX;
+  canvasY += ys * toolAspectY;
   BrushInstance *b = brush->getCreateInstance(BRUSHINSTANCE_PAINT,(int)brush->pixelWidth(),(int)brush->pixelHeight(),pencil);
   double toolWidth = b->pixelWidth*0.5*toolAspectX;
   double toolHeight = b->pixelHeight*0.5*toolAspectY;
@@ -2636,8 +2639,9 @@ void useToolPainting() {
     paintToolLayer->updatePixelStates(~PIXELSTATE_OUTLINE,0,0); reverseLastUpdatedPixelStates(paintToolLayer);
     drawTool(paintToolLayer,brush,cx,cy,0,false,true,pencil);
 
-    double toolWidth = (brush->pixelWidth()*0.5+brush->randomX) * toolAspectX;
-    double toolHeight = (brush->pixelHeight()*0.5+brush->randomY) * toolAspectY;
+    double randomXY = sqrt(brush->randomX*brush->randomX+brush->randomY*brush->randomY);
+    double toolWidth = (brush->pixelWidth()*0.5+randomXY) * toolAspectX;
+    double toolHeight = (brush->pixelHeight()*0.5+randomXY) * toolAspectY;
     updateUpdateFlagByBrushLine(paintToolLayer,cx,cy,cx,cy,toolWidth,toolHeight);
 
     if (tilingOn) {
@@ -2717,8 +2721,9 @@ void useToolPainting() {
     int layerUpdateY0 = 0;
     int layerUpdateX1 = paintToolLayer->width;
     int layerUpdateY1 = paintToolLayer->height;
-    double toolWidth = (brush->pixelWidth()*0.5+brush->randomX) * toolAspectX;
-    double toolHeight = (brush->pixelHeight()*0.5+brush->randomY) * toolAspectY;
+    double randomXY = sqrt(brush->randomX*brush->randomX+brush->randomY*brush->randomY);
+    double toolWidth = (brush->pixelWidth()*0.5+randomXY) * toolAspectX;
+    double toolHeight = (brush->pixelHeight()*0.5+randomXY) * toolAspectY;
 
     Vector layerBoundings;
     bool first = true;
