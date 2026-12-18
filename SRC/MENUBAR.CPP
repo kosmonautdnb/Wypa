@@ -280,8 +280,6 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Redo",NULL,false,availableRedos>0)) {redo();}
           ImGui::Separator();
         }
-        if (ImGui::MenuItem("Copy","CTRL<c>")) {currentCanvas->copy();}
-        if (ImGui::MenuItem("Paste","CTRL<v>",false,copyLayer != NULL)) {currentCanvas->paste();}
         ImGui::Separator();
         if (ImGui::MenuItem("Fill selection","<INS>",false,count > 0)) {beforeUndoPoint();paintSelection(1.f);afterUndoPoint();}
         if (ImGui::MenuItem("Fill selection with direct color",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(getUIntColor(foregroundColor));afterUndoPoint();}
@@ -383,8 +381,8 @@ void drawMenuBar() {
         if (ImGui::MenuItem("Show all layers")) {currentCanvas->showAllLayers(true);}
         if (ImGui::MenuItem("Select all layers")) {currentCanvas->selectAllLayers();}
         ImGui::Separator();
-        if (ImGui::MenuItem("Copy layer(s)",NULL,false,one)) {currentCanvas->copy();}
-        if (ImGui::MenuItem("Paste",NULL,false,copyLayer != NULL)) {currentCanvas->paste();}
+        if (ImGui::MenuItem("Copy layer(s)","CTRL<c>",false,one)) {currentCanvas->copy();}
+        if (ImGui::MenuItem("Paste","CTRL<v>",false,copyLayer != NULL)) {currentCanvas->paste();}
         ImGui::Separator();
         if (ImGui::MenuItem("Bake layer(s) (and rasterize)",NULL,false,one)) {dialogBakeLayers(true);}
         if (ImGui::MenuItem("Merge down layer(s)",NULL,false,count > 1)) {dialogMergeDown(true);}
