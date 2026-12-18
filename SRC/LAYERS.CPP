@@ -717,6 +717,82 @@ void ColorTransform::reset() {
   lutGSize = 0;
   lutBSize = 0;
   transparentColor = 0xffff00ff;
+  memset(r,0,sizeof(r));
+  memset(g,0,sizeof(g));
+  memset(b,0,sizeof(b));
+  memset(a,0,sizeof(a));
+}
+
+#define COLORTRANSFORMSAME_(__a__) {if (__a__ != b->__a__) return false;}
+
+bool ColorTransform::isSame(ColorTransform *b) {
+  COLORTRANSFORMSAME_(useColorTransform)
+  COLORTRANSFORMSAME_(useQuantization)
+  COLORTRANSFORMSAME_(usePosterize)
+  COLORTRANSFORMSAME_(useThreshold)
+  COLORTRANSFORMSAME_(useLut)
+  COLORTRANSFORMSAME_(useTransparentColor)
+  if (memcmp(&colorMatrix,&b->colorMatrix,sizeof(colorMatrix))!=0) return false;
+  COLORTRANSFORMSAME_(hue)
+  COLORTRANSFORMSAME_(saturation)
+  COLORTRANSFORMSAME_(lightness)
+  COLORTRANSFORMSAME_(brightness)
+  COLORTRANSFORMSAME_(contrast)
+  COLORTRANSFORMSAME_(channelR)
+  COLORTRANSFORMSAME_(channelG)
+  COLORTRANSFORMSAME_(channelB)
+  COLORTRANSFORMSAME_(channelA)
+  COLORTRANSFORMSAME_(premul)
+  COLORTRANSFORMSAME_(gamma)
+  COLORTRANSFORMSAME_(gammaInvert)
+  COLORTRANSFORMSAME_(pictureGamma)
+  COLORTRANSFORMSAME_(pictureGammaInvert)
+  COLORTRANSFORMSAME_(addRed)
+  COLORTRANSFORMSAME_(addGreen)
+  COLORTRANSFORMSAME_(addBlue)
+  COLORTRANSFORMSAME_(addAlpha)
+  COLORTRANSFORMSAME_(scaleRed)
+  COLORTRANSFORMSAME_(scaleGreen)
+  COLORTRANSFORMSAME_(scaleBlue)
+  COLORTRANSFORMSAME_(scaleAlpha)
+  COLORTRANSFORMSAME_(invertR)
+  COLORTRANSFORMSAME_(invertG)
+  COLORTRANSFORMSAME_(invertB)
+  COLORTRANSFORMSAME_(invertA)
+  COLORTRANSFORMSAME_(warmth)
+  COLORTRANSFORMSAME_(posterizeGrey)
+  COLORTRANSFORMSAME_(posterizeRed)
+  COLORTRANSFORMSAME_(posterizeGreen)
+  COLORTRANSFORMSAME_(posterizeBlue)
+  COLORTRANSFORMSAME_(posterizeAlpha)
+  COLORTRANSFORMSAME_(posterizeGreyBase)
+  COLORTRANSFORMSAME_(posterizeRedBase)
+  COLORTRANSFORMSAME_(posterizeGreenBase)
+  COLORTRANSFORMSAME_(posterizeBlueBase)
+  COLORTRANSFORMSAME_(posterizeAlphaBase)
+  COLORTRANSFORMSAME_(posterizeUseGrey)
+  COLORTRANSFORMSAME_(thresholdRed)
+  COLORTRANSFORMSAME_(thresholdGreen)
+  COLORTRANSFORMSAME_(thresholdBlue)
+  COLORTRANSFORMSAME_(thresholdAlpha)
+  COLORTRANSFORMSAME_(thresholdLuma)
+  COLORTRANSFORMSAME_(thresholdInvert)
+  COLORTRANSFORMSAME_(thresholdBlackWhite)
+  COLORTRANSFORMSAME_(ditherStrength)
+  COLORTRANSFORMSAME_(paletteShift)
+  COLORTRANSFORMSAME_(middleRedAdjust)
+  COLORTRANSFORMSAME_(middleGreenAdjust)
+  COLORTRANSFORMSAME_(middleBlueAdjust)
+  COLORTRANSFORMSAME_(perceptional)
+  //shouldUpdate = true;
+  //gradientCurves = "";
+  //if (lut != NULL) {delete lut; lut = NULL;}
+  COLORTRANSFORMSAME_(lutInfluence)
+  COLORTRANSFORMSAME_(lutRSize)
+  COLORTRANSFORMSAME_(lutGSize)
+  COLORTRANSFORMSAME_(lutBSize)
+  COLORTRANSFORMSAME_(transparentColor)
+  return true;
 }
 
 void ColorTransform::update() {

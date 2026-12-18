@@ -97,7 +97,7 @@ public:
     if (a->mode != b->mode) return false;
     if (memcmp(a->pixels,b->pixels,a->width*a->height*sizeof(unsigned int))!=0) return false;
     if (memcmp(a->pixelStates,b->pixelStates,a->width*a->height*sizeof(unsigned char))!=0) return false;
-    if (memcmp(&a->colorTransform,&b->colorTransform,sizeof(ColorTransform))!=0) return false; // be aware to add undoPoints "only at paint tool" use
+    if (!a->colorTransform.isSame(&b->colorTransform)) return false; // be aware to add undoPoints "only at paint tool" use
     LayerAdditionalToolInfo ta = a->toolInfo;
     LayerAdditionalToolInfo tb = b->toolInfo;
     ta.tilingAnimTime = 0; tb.tilingAnimTime = 0;
@@ -300,7 +300,7 @@ public:
           unpackRleStream(dest->pixelStates, source->undoData.rleDataPixelStates_backward);
           unpackRleStream(dest->pixels, source->undoData.rleDataPixels_backward, dest->pixelStates); if (visibleUndo) {dest->hasOutline = true; blitOutlineSolidOneFrame = true; tinyWait();}
           dest->undoData.signWith(&source->undoData.undoLayer->undoData);
-          dest->colorTransform = source->undoData.undoLayer->colorTransform;
+          Array<float> *lutBefore = dest->colorTransform.lut; dest->colorTransform = source->undoData.undoLayer->colorTransform; if (lutBefore != dest->colorTransform.lut) dest->colorTransform.lut = NULL; // just for safety
           dest->transform = source->undoData.undoLayer->transform;
           dest->toolInfo = source->undoData.undoLayer->toolInfo;
           dest->state = source->undoData.undoLayer->state;
@@ -317,7 +317,7 @@ public:
         unpackRleStream(dest->pixelStates, source->undoData.rleDataPixelStates_forward);
         unpackRleStream(dest->pixels, source->undoData.rleDataPixels_forward, dest->pixelStates); if (visibleUndo) {dest->hasOutline = true; blitOutlineSolidOneFrame = true; tinyWait();}
         dest->undoData.signWith(&source->undoData);
-        dest->colorTransform = source->colorTransform;
+        Array<float> *lutBefore = dest->colorTransform.lut; dest->colorTransform = source->colorTransform; if (lutBefore != dest->colorTransform.lut) dest->colorTransform.lut = NULL; // just for safety
         dest->transform = source->transform;
         dest->toolInfo = source->toolInfo;
         dest->state = source->state;

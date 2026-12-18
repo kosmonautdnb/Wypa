@@ -116,6 +116,7 @@ void applyHotKeys() {
     case HOTKEY_FULLSCREEN: {fullScreen = !fullScreen;} break;
     case HOTKEY_ERASE: {if (currentCanvas->hasSelection()) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(0x00000000);afterUndoPoint();}} break;
     case HOTKEY_FILLCOLOR: {if (currentCanvas->hasSelection()) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(getUIntColor(foregroundColor));afterUndoPoint();}} break;
+    case HOTKEY_PAINTCOLOR: {if (currentCanvas->hasSelection()) {beforeUndoPoint();paintSelection(1.f);afterUndoPoint();}} break;
     case HOTKEY_ZOOM100: {currentCanvas->control.zoomTo(currentCanvas,mouseX,mouseY,100);} break;
     case HOTKEY_FITLAYER: {if (currentCanvas->getActiveLayer() != NULL) {beforeUndoPoint(); currentCanvas->getActiveLayer()->quantizeBoundingBox(); afterUndoPoint();}} break;
     case HOTKEY_MOUSETOGRID: {mouseToGrid();} break;

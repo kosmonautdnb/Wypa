@@ -2580,7 +2580,10 @@ void paintSelection(float opacity) {
       for (int i = 0; i < l->width * l->height; i++) {
         if (l->pixelStates[i] & PIXELSTATE_SELECTED) {
           unsigned int col = l->pixels[i];
-          l->pixels[i] = applyPixel(l->pixels[i], opacity);
+          switch(paintMode) {
+            case PAINTMODE_NORMAL: {l->pixels[i] = applyPixel(l->pixels[i], opacity);} break;
+            default: {l->pixels[i] = getPaintModeColor(l->pixels[i], getUIntColor(foregroundColor), paintMode, opacity, l->mode == LAYERMODE_PREMULTIPLIEDALPHA);} break;
+          }
           if (l->toolInfo.justPaintOnAlpha) l->pixels[i] = paintOnAlpha(col, l->pixels[i], l->mode == LAYERMODE_PREMULTIPLIEDALPHA);
         }
       }

@@ -335,6 +335,7 @@ public:
   unsigned int a[256];
   bool shouldUpdate;
   void reset();
+  bool isSame(ColorTransform *b);
   void update();
   unsigned int applyTransparentColor(unsigned int pixel);
   unsigned int applyColorTransform(unsigned int pixel);

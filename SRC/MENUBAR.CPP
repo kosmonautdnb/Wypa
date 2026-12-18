@@ -281,9 +281,9 @@ void drawMenuBar() {
           ImGui::Separator();
         }
         ImGui::Separator();
-        if (ImGui::MenuItem("Fill selection","<INS>",false,count > 0)) {beforeUndoPoint();paintSelection(1.f);afterUndoPoint();}
-        if (ImGui::MenuItem("Fill selection with direct color",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(getUIntColor(foregroundColor));afterUndoPoint();}
-        if (ImGui::MenuItem("Fill selection with direct alpha",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithAlpha((unsigned char)(getUIntColor(foregroundColor)>>24));beforeUndoPoint();}
+        if (ImGui::MenuItem("Fill selection (paint mode)","<=>",false,count > 0)) {beforeUndoPoint();paintSelection(1.f);afterUndoPoint();}
+        if (ImGui::MenuItem("Fill selection (direct color)","<INS>",false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(getUIntColor(foregroundColor));afterUndoPoint();}
+        if (ImGui::MenuItem("Fill selection (direct alpha)",NULL,false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithAlpha((unsigned char)(getUIntColor(foregroundColor)>>24));beforeUndoPoint();}
         if (ImGui::MenuItem("Erase selection","<DEL>",false,count > 0)) {beforeUndoPoint();currentCanvas->fillSelectionWithColor(0x00000000);afterUndoPoint();}
         ImGui::Separator();
         if (ImGui::MenuItem("Antialias selected",NULL,false,hasSelection)) {beforeUndoPoint();currentCanvas->antialiasSelected();afterUndoPoint();}
