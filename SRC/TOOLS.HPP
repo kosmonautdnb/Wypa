@@ -112,13 +112,14 @@ public:
   double pixelWidth();
   double pixelHeight();
 };
+#define FIXFORBUGINOLDERVERSIONS1 (4) // earlier versions of Wypa had a faulty encodeBase64
 #define S_BRUSH(__name__,__o__)\
   S_OBJECT_OPEN(__name__);\
   S_NAME("name",(__o__)->name,BRUSHNAMEMAX);\
   S_BOOL("isDistanceField",(__o__)->isDistanceField);\
   if ((__o__)->isDistanceField)\
   {\
-    if ((!save)&&(__o__)->distanceField==NULL) (__o__)->distanceField = new float[BRUSHDISTANCEFIELDSIZE*BRUSHDISTANCEFIELDSIZE];\
+    if ((!save)&&(__o__)->distanceField==NULL) (__o__)->distanceField = new float[BRUSHDISTANCEFIELDSIZE*BRUSHDISTANCEFIELDSIZE+FIXFORBUGINOLDERVERSIONS1];\
     if ((__o__)->distanceField != NULL) S_BASE64("distanceField",(__o__)->distanceField,BRUSHDISTANCEFIELDSIZE*BRUSHDISTANCEFIELDSIZE*sizeof(float));\
   }\
   S_FLOAT("size",(__o__)->size);\

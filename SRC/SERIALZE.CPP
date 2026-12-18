@@ -202,24 +202,26 @@ void zipData(bool save,const String &fileName, void *data, unsigned int byteCoun
 const char *base64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 Array<unsigned char> invBase64;
 
+int currentNameLength = 0;
+int currentBase64Length = 0;
+
 String encodeBase64(void *data, unsigned int len) {
   unsigned char *src = (unsigned char *)data;
   String ret;
   ret.resize((len+2)/3*4);
   for (int i = 0; i < (int)ret.size()/4; i++) {
-    unsigned char a0 = src[i*3+0];
-    unsigned char a1 = src[i*3+1];
-    unsigned char a2 = src[i*3+2];
+    unsigned char a0 = i*3+0 < len? src[i*3+0] : 0;
+    unsigned char a1 = i*3+1 < len ? src[i*3+1] : 0;
+    unsigned char a2 = i*3+2 < len ? src[i*3+2] : 0;
     unsigned char d0 = (unsigned char)(a0>>2);
     unsigned char d1 = (unsigned char)(((a0&3)<<4)|(a1>>4));
     unsigned char d2 = (unsigned char)(((a1&15)<<2)|(a2>>6));
     unsigned char d3 = (unsigned char)(a2&63);
     ret[i*4+0] = base64[d0];
     ret[i*4+1] = base64[d1];
-    ret[i*4+2] = base64[d2];
-    ret[i*4+3] = base64[d3];
+    ret[i*4+2] = i*3 + 1 < len ? base64[d2] : '=';
+    ret[i*4+3] = i*3 + 2 < len ? base64[d3] : '=';
   }
-  for (int i2 = 0; i2 < (int)len % 3; i2++) ret[ret.size()-i2-1] = '=';
   return ret;
 }
 
@@ -233,6 +235,7 @@ void decodeBase64(const String &base64String, void *dest) {
   int outputSize = base64String.length()*3/4;
   if (base64String.length()>=1) if (base64String[base64String.length()-1] == '=') outputSize--;
   if (base64String.length()>=2) if (base64String[base64String.length()-2] == '=') outputSize--;
+
   int k = 0;
   unsigned char *dest2 = (unsigned char*)dest;
   for (int i = 0; i < outputSize; i++) {
@@ -246,8 +249,6 @@ void decodeBase64(const String &base64String, void *dest) {
   }
 }
 
-int currentNameLength = 0;
-int currentBase64Length = 0;
 int arraySize = 0; 
 #define S_ARRAY(__name__,__array__,__elementFunc__) {\
   int k = arrayIndex;\
