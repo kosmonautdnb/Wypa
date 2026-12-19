@@ -124,6 +124,7 @@ void horzSep() {
 void drawMenuBar() {
   static int screenShot = 0;
   static int red = 0; if (red > 0) red--;
+  static int red2 = 0; if (red2 > 0) red2--;
   if (screenShot > 0) {
     screenShot--;
     if (screenShot == 0) takeScreenShot();
@@ -153,7 +154,8 @@ void drawMenuBar() {
 
     cursor2.x += 1-2;
     ImGui::SetCursorScreenPos(cursor2);
-    ImGui::Text("WYPA"); ImGui::SameLine();
+    ImGui::TextColored(red2>0&&red2<10?ImVec4(1,0,0,1):ImVec4(1,1,1,1),"WYPA"); if (ImGui::IsItemHovered()) red2 = 20;
+    ImGui::SameLine();
     cursor2.x += 7+2 + 7*4-7-1;
     ImGui::SameLine();
 
