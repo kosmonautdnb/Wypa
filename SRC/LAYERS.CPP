@@ -2781,8 +2781,10 @@ void CanvasControl::zoomTo(Canvas *canvas, double screenPixelCenterX, double scr
   if (zoom < 0.01) zoom = 0.01;
   double x0,y0; x0 = screenPixelCenterX - canvas->screenPosX; y0 = screenPixelCenterY - canvas->screenPosY; canvas->transform.transformForward(x0,y0,x0,y0);
   double x1,y1; x1 = screenPixelCenterX - canvas->screenPosX; y1 = screenPixelCenterY - canvas->screenPosY; this->zoom = zoom; setCanvasTransform(canvas); canvas->transform.transformForward(x1,y1,x1,y1);
+  double r = rotation; rotation = 0; setCanvasTransform(canvas);
   canvas->transform.transformBackward(x0,y0,x0,y0);                                                                                                                                                                                                                                                                                  
   canvas->transform.transformBackward(x1,y1,x1,y1);                                                                                                                                                                                                                                                                                  
+  rotation = r; setCanvasTransform(canvas);
   scrollX -= x1 - x0;
   scrollY -= y1 - y0;
   setCanvasTransform(canvas);
@@ -5598,30 +5600,46 @@ void Canvas::snapToGrid() {
 }
 
 void Canvas::centerCanvas() {
+  double r = control.rotation; control.rotation = 0; control.setCanvasTransform(this);
   double lx = 0, ly = 0; getScreenPos(lx,ly,lx,ly);
   double lx0 = canvasX0, ly0 = canvasY0; getScreenPos(lx0,ly0,lx0,ly0);
   double lx1 = canvasX1, ly1 = canvasY1; getScreenPos(lx1,ly1,lx1,ly1);
   control.scrollX = (lx1-lx0)*0.5+(lx0-lx)-width/2;
   control.scrollY = (ly1-ly0)*0.5+(ly0-ly)-height/2;
+  control.rotation = r;
   control.setCanvasTransform(this);
 }
 
 void Canvas::fitCanvas() {
-  control.setCanvasTransform(this);
+  double r = control.rotation; control.rotation = 0; control.setCanvasTransform(this);
   double lx = 0, ly = 0; getScreenPos(lx,ly,lx,ly);
   double lx0 = canvasX0, ly0 = canvasY0; getScreenPos(lx0,ly0,lx0,ly0);
   double lx1 = canvasX1, ly1 = canvasY1; getScreenPos(lx1,ly1,lx1,ly1);
   control.scrollX = (lx1-lx0)*0.5+(lx0-lx)-width/2;
   control.scrollY = (ly1-ly0)*0.5+(ly0-ly)-height/2;
+  control.rotation = r;
   control.setCanvasTransform(this);
   lx0 = canvasX0;
   ly0 = canvasY0;
   lx1 = canvasX1;
   ly1 = canvasY1;
-  double scaleX = (lx1-lx0)!=0?width/(lx1-lx0)*aspectRatio*main_window_yres/main_window_xres:1;
-  double scaleY = (ly1-ly0)!=0?height/(ly1-ly0):1;
-  double scale = scaleX<scaleY?scaleX:scaleY;
-  control.zoomTo(this,screenPosX+width*0.5,screenPosY+height*0.5,scale*100.f);
+  double mx,my;
+  double a = r * PI / 180.0;
+  for (int i = 0; i < 4; i++) {
+    double kx = (i & 1) ? lx0 : lx1;
+    double ky = (i & 2) ? ly0 : ly1;
+    double rx = cos(a)*kx - sin(a)*ky;
+    double ry = sin(a)*kx + cos(a)*ky;
+    if (i == 0 || rx > lx) lx = rx;
+    if (i == 0 || ry > ly) ly = ry;
+    if (i == 0 || rx < mx) mx = rx;
+    if (i == 0 || ry < my) my = ry;
+  }
+  lx = lx - mx; ly = ly - my;
+  double scaleX = lx!=0?width/lx*aspectRatio*main_window_yres/main_window_xres:1;
+  double scaleY = ly!=0?height/ly:1;
+  double scale = scaleX < scaleY ? scaleX : scaleY;
+  control.zoomTo(this, screenPosX+width*0.5, screenPosY+height*0.5, scale*100.f);
 }
 
 void Canvas::scrollToLayerOrigin() {
