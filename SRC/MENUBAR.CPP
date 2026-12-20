@@ -40,6 +40,7 @@
 #include "STL/IMAGE.HPP"
 #include "GALLERY.HPP"
 #include "LAYERV.HPP"
+#include "SERIALZE.HPP"
 #include <math.h>
 
 int menuBar_height = 17;
@@ -180,6 +181,9 @@ void drawMenuBar() {
 #endif // __WATCOMC__
 #endif // defined(__WATCOMC__) || defined(__DJGPP__)
 
+    String settingsString = "Settings"; if (!settingsFileName.empty()) settingsString += " <"+settingsFileName.last(16)+">";
+    settingsString += "##MENUSETTINGSSTRING";
+
     if (!loadedAnything) {
       if (ImGui::BeginMenu("File")) {
         on = true;
@@ -213,7 +217,9 @@ void drawMenuBar() {
           ImGui::EndMenu();
         }
         ImGui::Separator();
-        if (ImGui::MenuItem("Undo enabled", NULL, useUndo, true)) { useUndo = !useUndo; if (!useUndo) clearUndos();}
+        //if (ImGui::MenuItem("Undo enabled", NULL, useUndo, true)) { useUndo = !useUndo; if (!useUndo) clearUndos();}
+        //ImGui::Separator();
+        if (ImGui::MenuItem(settingsString.c_str())) {dialogSettings(true);}
         ImGui::Separator();
         if (ImGui::MenuItem("Exit Wypa")) {dialogExit(true);}
         ImGui::EndMenu();
@@ -266,6 +272,8 @@ void drawMenuBar() {
         }
         ImGui::Separator();
         if (ImGui::MenuItem("Delete all pictures")) {dialogDeleteAllPictures(true);}
+        ImGui::Separator();
+        if (ImGui::MenuItem(settingsString.c_str())) {dialogSettings(true);}
         ImGui::Separator();
         if (ImGui::MenuItem("Exit Wypa")) {dialogExit(true);}
         ImGui::EndMenu();

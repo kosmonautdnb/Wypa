@@ -81,7 +81,9 @@ enum DIALOGMODE {
   DIALOG_FILEINFORMATION = 43,
   DIALOG_FINDFILE = 44,
   DIALOG_EDITTEXTFILE = 45,
-  DIALOG_COUNT = 46
+  DIALOG_LOADSETTINGS = 46,
+  DIALOG_SAVESETTINGS = 47,
+  DIALOG_COUNT = 48
 };
 
 void dialogCanvas(bool openIt);
@@ -155,6 +157,7 @@ void dialogDistortion(bool openIt);
 void dialogFlatNoise(bool openIt);
 void dialogNonMaximumSupressionPoints(bool openIt);
 void dialogEditTextFile(bool openIt);
+void dialogSettings(bool openIt);
 
 void dialogOverwrite(bool openIt);
 void dialogCreateFolder(bool openIt);

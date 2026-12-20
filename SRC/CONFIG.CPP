@@ -30,6 +30,57 @@
 #include "STL/GL.H"
 #include "STL/STRING.HPP"
 #include "LAYERS.HPP"
+#include "COLORFLD.HPP"
+#include "TOOLS.HPP"
+
+void initConfig() {
+  sprintf(defaultCanvasAuthor,"<unknown>");
+  defaultCanvasComment = "";
+
+  palette.push_back(getImVec4Color(0xff000000));
+  palette.push_back(getImVec4Color(0xffaa0000));
+  palette.push_back(getImVec4Color(0xff00aa00));
+  palette.push_back(getImVec4Color(0xffaaaa00));
+  palette.push_back(getImVec4Color(0xff0000aa));
+  palette.push_back(getImVec4Color(0xffaa00aa));
+  palette.push_back(getImVec4Color(0xff0055aa));
+  palette.push_back(getImVec4Color(0xffaaaaaa));
+  palette.push_back(getImVec4Color(0xff555555));
+  palette.push_back(getImVec4Color(0xffff5555));
+  palette.push_back(getImVec4Color(0xff55ff55));
+  palette.push_back(getImVec4Color(0xffffff55));
+  palette.push_back(getImVec4Color(0xff5555ff));
+  palette.push_back(getImVec4Color(0xffff55ff));
+  palette.push_back(getImVec4Color(0xff55ffff));
+  palette.push_back(getImVec4Color(0xffffffff));
+
+  Brush *b;
+  b = new Brush(); b->size = 1; brushes.push_back(b);
+  b = new Brush(); b->size = 4; brushes.push_back(b);
+  b = new Brush(); b->size = 8; brushes.push_back(b);
+  b = new Brush(); b->size = 8; b->pressure = 0.3f; brushes.push_back(b);
+  b = new Brush(); b->size = 16; brushes.push_back(b);
+  b = new Brush(); b->size = 16; b->pressure = 0.3f; brushes.push_back(b);
+  b = new Brush(); b->size = 32; brushes.push_back(b);
+  b = new Brush(); b->size = 32; b->pressure = 0.3f; brushes.push_back(b);
+  b = new Brush(); b->size = 64; brushes.push_back(b);
+  b = new Brush(); b->size = 64; b->pressure = 0.3f; brushes.push_back(b);
+  b = new Brush(); b->size = 128; brushes.push_back(b);
+  b = new Brush(); b->size = 128; b->pressure = 0.3f; brushes.push_back(b);
+  b = new Brush(); b->size = 8; b->aspect = 0.5f; b->rotation = 45.f; brushes.push_back(b);
+  b = new Brush(); b->size = 16; b->aspect = 0.5f; b->rotation = 45.f; brushes.push_back(b);
+  b = new Brush(); b->size = 32; b->aspect = 0.5f; b->rotation = 45.f; brushes.push_back(b);
+  b = new Brush(); b->size = 64; b->aspect = 0.5f; b->rotation = 45.f; brushes.push_back(b);
+  b = new Brush(); b->size = 128; b->aspect = 0.5f; b->rotation = 45.f; brushes.push_back(b);
+  b = new Brush(); b->size = 8; b->edginess = 1.0f; b->pressure = 1.5f; brushes.push_back(b);
+  b = new Brush(); b->size = 16; b->edginess = 1.0f; b->pressure = 1.5f; brushes.push_back(b);
+  b = new Brush(); b->size = 32; b->edginess = 1.0f; b->pressure = 1.5f; brushes.push_back(b);
+  b = new Brush(); b->size = 64; b->edginess = 1.0f; b->pressure = 1.5f; brushes.push_back(b);
+  b = new Brush(); b->size = 128; b->edginess = 1.0f; b->pressure = 1.5f; brushes.push_back(b);
+}
+
+void freeConfig() {
+}
 
 double fps = 30.0;
 double timeDelta = 0;
@@ -51,7 +102,6 @@ bool captureMouse = true;
 double zoomStep = 1.25;
 double scrollKeyPixels = main_window_xres/20;
 unsigned int undoStageCount = 10;
-bool useUndo = true;
 
 bool debugWindowOn = false;
 bool showToolTips = true;
@@ -216,6 +266,18 @@ void toolTip2(const char *fmt, ...) {
 }
 
 float luminanceValues[3] = {0.2126f,0.7152f,0.0722f}; //{0.25,0.6,.15};
+char defaultCanvasAuthor[PICTURENAMEMAX];
+String defaultCanvasComment;
+bool defaultCanvasGridOn = false;
+int defaultCanvasGridStepX = 8;
+int defaultCanvasGridStepY = 8;
+int defaultCanvasGridOffsetX = 0;
+int defaultCanvasGridOffsetY = 0;
+double defaultCanvasZoom = 100.0;
+double defaultCanvasPixelSizeX = 1.0;
+double defaultCanvasPixelSizeY = 1.0;
+double defaultCanvasRotation = 0;
+bool useUndo = true;
 
 // if you want to port Wypa to another platform than DOS, you could start here
 // you need the #define __GLDISABLEDOSFUNCTIONS__ 1 at compiletime like gcc -D__GLDISABLEDOSFUNCTIONS__

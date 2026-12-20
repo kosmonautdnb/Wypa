@@ -791,12 +791,12 @@ public:
   double rotation;
 
   CanvasControl() {
-    zoom = 100.0;
-    pixelSizeX = 1;
-    pixelSizeY = 1;
+    zoom = defaultCanvasZoom;
+    pixelSizeX = defaultCanvasPixelSizeX;
+    pixelSizeY = defaultCanvasPixelSizeY;
     scrollX = 0;
     scrollY = 0;
-    rotation = 0;
+    rotation = defaultCanvasRotation;
   }
 
   void setCanvasTransform(class Canvas *canvas);
@@ -815,8 +815,6 @@ public:
   S_DOUBLE("rotation",(__o__)->rotation);\
   S_OBJECT_CLOSE();
 
-
-#define PICTURENAMEMAX 16
 
 extern Layer *copyLayer;
 String timeDescString();
@@ -900,15 +898,15 @@ public:
     opacityMod = NULL;
     static unsigned short counter = 0; counter++;
     sprintf(pictureName,"Picture %d",counter);
-    sprintf(author,"unknown");
+    sprintf(author,"%s",defaultCanvasAuthor);
     timeStamp = timeDescString();
     version = String::fromInt(::version);
-    comment = "";
-    gridOn = false;
-    gridStepX = 8;
-    gridStepY = 8;
-    gridOffsetX = 0;
-    gridOffsetY = 0;
+    comment = defaultCanvasComment;
+    gridOn = defaultCanvasGridOn;
+    gridStepX = defaultCanvasGridStepX;
+    gridStepY = defaultCanvasGridStepY;
+    gridOffsetX = defaultCanvasGridOffsetX;
+    gridOffsetY = defaultCanvasGridOffsetY;
     layerShapesOn = false;
     hilightSelection = false;
     justSingle = false;

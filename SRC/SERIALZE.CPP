@@ -2074,3 +2074,54 @@ void saveEditedText() {
     fclose(out);
   }
 }
+
+#define S_SETTINGS()\
+  S_BOOL("useUndo",useUndo);\
+  S_FLOAT("lumaR",luminanceValues[0]);\
+  S_FLOAT("lumaG",luminanceValues[1]);\
+  S_FLOAT("lumaB",luminanceValues[2]);\
+  S_NAME("author",defaultCanvasAuthor,PICTURENAMEMAX);\
+  S_STRING("comment",defaultCanvasComment);\
+  S_DOUBLE("pixelSizeX",defaultCanvasPixelSizeX);\
+  S_DOUBLE("pixelSizeY",defaultCanvasPixelSizeY);\
+  S_DOUBLE("canvasAngle",defaultCanvasRotation);\
+  S_BOOL("gridOn",defaultCanvasGridOn);\
+  S_INT("gridSX",defaultCanvasGridStepX);\
+  S_INT("gridSY",defaultCanvasGridStepY);\
+  S_INT("gridOX",defaultCanvasGridOffsetX);\
+  S_INT("gridOY",defaultCanvasGridOffsetY);\
+  S_BOOL("keepOutline",outlineAlways);\
+  S_BOOL("rulersOn",rulersOn);\
+  S_BOOL("infoOn",layerInfoOn);\
+  S_BOOL("alphaPattern",transparencyFixed);\
+  S_BOOL("visibleUndo",visibleUndo);\
+  S_BOOL("visibleLayerSwitch",visibleLayerSwitch);\
+  S_BOOL("fittingButtonAnim",showSomethingToFitAnim);\
+  S_BOOL("oldColorWheel",alternativeColorWheel);\
+  S_BOOL("skinToneMarker",showSkinTone);
+
+bool serializeSettings(bool save, String *string) {
+  STARTSERIALIZATION(save);
+  if (error) {return false;}
+  S_SETTINGS();
+  FINISHSERIALIZATION();
+  return true;
+}
+
+String settingsFileName;
+void loadSettings(const char *shortPath, const char *longFileName) {
+  String string = getStringFromFile(shortPath,longFileName);
+  if (!string.empty()) {
+    settingsFileName = String(shortPath)+String(longFileName);
+    serializeSettings(false, &string);
+  }
+  loadedSomething();
+  shouldUpdateAll = true; // for regen
+}
+
+void saveSettings(const char *shortPath, const char *longFileName) {
+  settingsFileName = String(shortPath)+String(longFileName);
+  String string; serializeSettings(true, &string);
+  putStringToFile(string, shortPath,longFileName);
+  savedSomething();
+}

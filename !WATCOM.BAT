@@ -1,6 +1,6 @@
 SET INCLUDEBEFORE=%INCLUDE%
 SET INCLUDE=%INCLUDE%;SRC\STL;SRC\IMGUI;
-SET MOPTIONS=/5r /xr /fp3 /fp5 /otnlrm /mf /zpw /zq /zp1
+SET MOPTIONS=/5r /xr /fp3 /fp5 /otnlrm /mf /zpw /zq /zp1 /zc
 
 DELTREE /Y OBJ
 MKDIR OBJ

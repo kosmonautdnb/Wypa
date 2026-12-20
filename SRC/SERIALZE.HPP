@@ -134,4 +134,8 @@ extern String editTextFileName;
 void editTextFile(const char *shortPath, const char *longFileName);
 void saveEditedText();
 
+extern String settingsFileName;
+void loadSettings(const char *shortPath, const char *longFileName);
+void saveSettings(const char *shortPath, const char *longFileName);
+
 #endif //__SERIALZE_HPP__

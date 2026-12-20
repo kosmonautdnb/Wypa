@@ -38,6 +38,8 @@
 #include "TEXT.HPP"
 #include <math.h>
 #include "STL/STBIMGWR.HPP" // to patch SRGB gamma for PNG writes
+#include "TOOLS.HPP"
+#include "LAYERV.HPP"
 
 bool reOpen = false;
 bool dialogNoMove = false;
@@ -105,7 +107,12 @@ int dialogPreviewTextureHeight = 100;
 
 GLuint dotTextures16x16[4] = {0,0,0,0};
 
+#define PICTURECOMMENTMAX 256
+char *tempCommentBuffer = NULL; // [PICTURECOMMENTMAX];
+
 void initDialogs() {
+  tempCommentBuffer = new char[PICTURECOMMENTMAX];
+
   glGenTextures(1,&previewTexture);
   glBindTexture(GL_TEXTURE_2D,previewTexture);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -146,6 +153,7 @@ void initDialogs() {
 }
 
 void freeDialogs() {
+  delete[] tempCommentBuffer; tempCommentBuffer = 0;
   glDeleteTextures(1, &previewTexture);
   for (int i = 0; i < 2; i++) {
     glDeleteTextures(1, &dialogPreviewTexture[i]);
@@ -229,6 +237,7 @@ void dialogs() {
   dialogFlatNoise(false);
   dialogNonMaximumSupressionPoints(false);
   dialogEditTextFile(false);
+  dialogSettings(false);
 }
 
 void drawDialogs() {
@@ -1886,6 +1895,70 @@ void dialogEditTextFile(bool openIt) {
   DIALOGEND()
 }
 
+void dialogSettings(bool openIt) {
+  if (openIt) {
+  }
+  DIALOGSTART("Settings")
+  bool regen = false;
+  dialogLoadSaveOff = true; dialogLoadSave(false,DIALOG_NONE); if (shouldUpdateAll) regen = true;
+  if (roundButton("Load##DIALOGSETTINGLOAD",true)) {dialogLoadSave(true,DIALOG_LOADSETTINGS);}
+  ImGui::SameLine();
+  if (roundButton("Save##DIALOGSETTINGSAVE",true)) dialogLoadSave(true,DIALOG_SAVESETTINGS);
+  ImGui::SameLine();
+  ImGui::Text("%s",settingsFileName.last(40).c_str());
+  ImGui::Separator();
+  ImGui::Text("Undo enabled"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTINGSUNDOENABLED",&useUndo);
+  ImGui::Separator();
+  ImGui::Text("Default author"); ImGui::SameLine(); ImGui::InputText("##DIALOGSETTINGAUTHOR",defaultCanvasAuthor,PICTURENAMEMAX);
+  sprintf(tempCommentBuffer,"%s",defaultCanvasComment.c_str());
+  ImGui::Text("Default comment"); ImGui::SameLine(); ImGui::InputTextMultiline("##DIALOGSETTINGCOMMENT",tempCommentBuffer,PICTURECOMMENTMAX);
+  defaultCanvasComment = String(tempCommentBuffer);
+  ImGui::Separator();
+  ImGui::Text("New picture settings");
+  ImGui::Separator();
+  ImGui::PushItemWidth(10*7);
+  float k;
+  k = defaultCanvasPixelSizeX; ImGui::Text("Pixel size x"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGSETTINGSPIXELSX",&k); if (k < 0.01f) k = 0.01f; defaultCanvasPixelSizeX = k;
+  k = defaultCanvasPixelSizeY; ImGui::Text("Pixel size y"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGSETTINGSPIXELSY",&k); if (k < 0.01f) k = 0.01f; defaultCanvasPixelSizeY = k;
+  k = defaultCanvasRotation; ImGui::Text("Canvas rotation"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGSETTINGSCROT",&k); if (k < 0) k = 0; if (k > 360) k = 360; defaultCanvasRotation = k;
+  ImGui::Separator();
+  ImGui::Text("Grid on"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTINGSGRIDON",&defaultCanvasGridOn);
+  ImGui::Text("Grid step x"); ImGui::SameLine(); ImGui::InputInt("##DIALOGSETTINGSGRIDX",&defaultCanvasGridStepX); if (defaultCanvasGridStepX<1) defaultCanvasGridStepX = 1;
+  ImGui::Text("Grid step y"); ImGui::SameLine(); ImGui::InputInt("##DIALOGSETTINGSGRIDY",&defaultCanvasGridStepY); if (defaultCanvasGridStepY<1) defaultCanvasGridStepY = 1;
+  ImGui::Text("Grid offset x"); ImGui::SameLine(); ImGui::InputInt("##DIALOGSETTINGSGRIDOX",&defaultCanvasGridOffsetX);
+  ImGui::Text("Grid offset y"); ImGui::SameLine(); ImGui::InputInt("##DIALOGSETTINGSGRIDOY",&defaultCanvasGridOffsetY);
+  ImGui::PopItemWidth();
+  ImGui::Separator();
+  ImGui::Text("Always with brush outline"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING1",&outlineAlways);
+  ImGui::Text("Show rulers"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING2",&rulersOn);
+  ImGui::Text("Show layer info"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING3",&layerInfoOn);
+  ImGui::Text("Transparency pattern fixed"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING4",&transparencyFixed);
+  ImGui::Text("Visible undo/redo"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING5",&visibleUndo);
+  ImGui::Text("Visible layer switch"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING6",&visibleLayerSwitch);
+  ImGui::Text("Animated fitting button"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGSETTING7",&showSomethingToFitAnim);
+  ImGui::Separator();
+  ImGui::Text("Vintage color wheel"); ImGui::SameLine(); if (ImGui::Checkbox("##DIALOGSETTING8",&alternativeColorWheel)) regen = true;
+  ImGui::Text("Show skin tone range in hue"); ImGui::SameLine(); if (ImGui::Checkbox("##DIALOGSETTING9",&showSkinTone)) regen = true;
+  ImGui::Separator();
+  ImGui::Text("Luminance values"); 
+  ImGui::PushItemWidth(10*7);
+  ImGui::SameLine(); ImGui::InputFloat("##DIALOGSETTINGLUMAR",&luminanceValues[0]);
+  ImGui::SameLine(); ImGui::InputFloat("##DIALOGSETTINGLUMAG",&luminanceValues[1]);
+  ImGui::SameLine(); ImGui::InputFloat("##DIALOGSETTINGLUMAB",&luminanceValues[2]);
+  ImGui::Text("Default 0.2126 0.7152 0.0722");
+  ImGui::PopItemWidth();
+  ImGui::Separator();
+
+  if (regen) reGenColorWheel();
+
+  if (ImGui::Button("Close##DIALOGSETTINGSCLOSE")) {
+    ImGui::CloseCurrentPopup();
+    reGenColorWheel();
+    shouldUpdateAll = true;
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
 void dialogSetColorComponents(bool openIt) {
   Layer *l = currentCanvas->getActiveLayer(); if (l == NULL) return;
   static float hue=0, saturation=0, lightness=0;
@@ -2419,9 +2492,6 @@ void dialogExportLayersRaw(bool openIt) {
   } else toolTip("Don't export any of these layers");
   DIALOGEND()
 }
-
-#define PICTURECOMMENTMAX 256
-char tempCommentBuffer[PICTURECOMMENTMAX];
 
 void dialogPictureInfo(bool openIt) {
   if (openIt) {
@@ -4450,11 +4520,12 @@ const char *lut = "*.cube";
 const char *tga = "*.tga";
 const char *cmapped = ".tga,.pcx,.lbm";
 const char *calib = "*.cl2";
-const char *dialogCaption[DIALOG_COUNT] = {"NO MODE","Import image","Insert image layer(s)","Export layer(s)","Export png","Load palette","Save palette","Export layer(s) raw","Insert psd","Load gradient","Save gradient","Insert svg","Load brush shape svg","Load brush","Save brush","Load brushes","Save brushes","Load image","Save image", "Add font", "Save font","Load gradient curves","Save gradient curves","Load tiling anim","Save tiling anim","Load tilemap","Save tilemap","Select gallery folder","Import folder into single layer","Load color matrix","Save color matrix","Load histogram","Color transfer","Load histogram per channel","Save text","Copy/paste text","Load UTF8 text","LUT Color lookup","Export (paletted) tga","Palette from (paletted) picture", "Load calibration", "Save calibration", "Save wyp image as new version","File information","Find file","Edit text file"};
-const char *proceedButton[DIALOG_COUNT] = {"<button>", "Load","Load","Save","Save","Load","Save","Save","Load","Load","Save","Load","Load","Load","Save","Load","Save","Load","Save","Load","Save","Load","Save","Load","Save","Load","Save","Select","Select","Load","Save","Load","Load","Load","Save","Load","Load","Load","Save","Load","Load","Save","Save","Show","Find","Edit"};
-const char *dialogFileTypes[DIALOG_COUNT] = {"",imgs,imgs,png,png,pal,pal,png,psd,grad,grad,svg,svg,brush,brush,brush,brush,img,img,fnt,fnt,gradientCrv,gradientCrv,png,png,tilemap,tilemap,"","",colorMatrix,colorMatrix,imgs,imgs,imgs,txt,txt,txt,lut,tga,cmapped,calib,calib,img,all,all,txt};
-const char *dialogDefaultExtension[DIALOG_COUNT] = {"","","",".png",".png",".pa2",".pa2",".png",".psd",".gr2",".gr2",".svg",".svg",".br2",".br2",".br2",".br2",".wyp",".wyp",".ttf",".ttf",".cr2",".cr2",".png",".png",".tm2",".tm2","","",".cm2",".cm2",".png",".png",".png",".txt",".txt",".txt",".cube",".tga",".tga",".cl2",".cl2",".wyp","","",".txt"};
-LOADSAVEFUNC funcs[DIALOG_COUNT] = {NULL, importImage,insertImageLayers,exportLayers,exportPNG,loadPalette,savePalette,exportLayersRawDialogOpen,insertPSD,loadGradient,saveGradient,insertSVG,loadBrushShape,loadBrush,saveBrush,loadBrushes,saveBrushes,loadImage,saveImage,loadFont,saveFont,loadGradientCurve,saveGradientCurve,loadTilingAnim,saveTilingAnim,loadTileMap,saveTileMap,selectGalleryFolder,importFolder,loadColorMatrix,saveColorMatrix,histogramMatch,colorTransfer,histogramMatchingColored,saveText,loadText,loadTextUTF8,loadLUT,exportTGA,paletteFromPicture,loadCalibration,saveCalibration,saveImage,fileInfo,findFile,editTextFile};
+const char *settings = "*.wps";
+const char *dialogCaption[DIALOG_COUNT] = {"NO MODE","Import image","Insert image layer(s)","Export layer(s)","Export png","Load palette","Save palette","Export layer(s) raw","Insert psd","Load gradient","Save gradient","Insert svg","Load brush shape svg","Load brush","Save brush","Load brushes","Save brushes","Load image","Save image", "Add font", "Save font","Load gradient curves","Save gradient curves","Load tiling anim","Save tiling anim","Load tilemap","Save tilemap","Select gallery folder","Import folder into single layer","Load color matrix","Save color matrix","Load histogram","Color transfer","Load histogram per channel","Save text","Copy/paste text","Load UTF8 text","LUT Color lookup","Export (paletted) tga","Palette from (paletted) picture", "Load calibration", "Save calibration", "Save wyp image as new version","File information","Find file","Edit text file","Load settings","Save settings"};
+const char *proceedButton[DIALOG_COUNT] = {"<button>", "Load","Load","Save","Save","Load","Save","Save","Load","Load","Save","Load","Load","Load","Save","Load","Save","Load","Save","Load","Save","Load","Save","Load","Save","Load","Save","Select","Select","Load","Save","Load","Load","Load","Save","Load","Load","Load","Save","Load","Load","Save","Save","Show","Find","Edit","Load","Save"};
+const char *dialogFileTypes[DIALOG_COUNT] = {"",imgs,imgs,png,png,pal,pal,png,psd,grad,grad,svg,svg,brush,brush,brush,brush,img,img,fnt,fnt,gradientCrv,gradientCrv,png,png,tilemap,tilemap,"","",colorMatrix,colorMatrix,imgs,imgs,imgs,txt,txt,txt,lut,tga,cmapped,calib,calib,img,all,all,txt,settings,settings};
+const char *dialogDefaultExtension[DIALOG_COUNT] = {"","","",".png",".png",".pa2",".pa2",".png",".psd",".gr2",".gr2",".svg",".svg",".br2",".br2",".br2",".br2",".wyp",".wyp",".ttf",".ttf",".cr2",".cr2",".png",".png",".tm2",".tm2","","",".cm2",".cm2",".png",".png",".png",".txt",".txt",".txt",".cube",".tga",".tga",".cl2",".cl2",".wyp","","",".txt",".wps",".wps"};
+LOADSAVEFUNC funcs[DIALOG_COUNT] = {NULL, importImage,insertImageLayers,exportLayers,exportPNG,loadPalette,savePalette,exportLayersRawDialogOpen,insertPSD,loadGradient,saveGradient,insertSVG,loadBrushShape,loadBrush,saveBrush,loadBrushes,saveBrushes,loadImage,saveImage,loadFont,saveFont,loadGradientCurve,saveGradientCurve,loadTilingAnim,saveTilingAnim,loadTileMap,saveTileMap,selectGalleryFolder,importFolder,loadColorMatrix,saveColorMatrix,histogramMatch,colorTransfer,histogramMatchingColored,saveText,loadText,loadTextUTF8,loadLUT,exportTGA,paletteFromPicture,loadCalibration,saveCalibration,saveImage,fileInfo,findFile,editTextFile,loadSettings,saveSettings};
 
 static char _lower(char v) {
   if (v>='A'&&v<='Z') return (char)(v-'A'+'a');

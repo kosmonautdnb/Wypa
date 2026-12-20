@@ -32,11 +32,15 @@
 #define PI 3.14159265358979323846
 #endif // PI
 
+void initConfig();
+void freeConfig();
+
 #define FROZENWINDOW (ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoTitleBar|ImGuiWindowFlags_NoCollapse)
 #define UNUSED(__p__) (void)(__p__)
 #define SCREENSAVERTIMEINSECONDS (60*5)
 #define MAXTEXTEDITTEXT (1024)
 #define MAXGLYPHSIZE (4096)
+#define PICTURENAMEMAX 16
 
 #define CONTROLKEY_NONE 0
 #define CONTROLKEY_SHIFT 1
@@ -81,7 +85,6 @@ extern bool refreshMasked;
 extern double zoomStep;
 extern double scrollKeyPixels;
 
-extern bool useUndo;
 extern unsigned int undoStageCount;
 
 extern bool debugWindowOn;
@@ -103,8 +106,6 @@ extern char tempBuffer[256];
 
 float getFreeMemoryInKb();
 
-extern float luminanceValues[3];
-
 template<class T>
 class Templated {
 public:
@@ -116,6 +117,19 @@ public:
 
 #define FIXNEG(__i__,__f__) {if ((__i__) <= 0) {if ((__i__)==0) (__i__) = (int)floor(__f__); else if ((__f__)!=(__i__)) (__i__)--;}}
 
+extern float luminanceValues[3];
+extern char defaultCanvasAuthor[PICTURENAMEMAX];
+extern String defaultCanvasComment;
+extern bool defaultCanvasGridOn;
+extern int defaultCanvasGridStepX;
+extern int defaultCanvasGridStepY;
+extern int defaultCanvasGridOffsetX;
+extern int defaultCanvasGridOffsetY;
+extern double defaultCanvasZoom;
+extern double defaultCanvasPixelSizeX;
+extern double defaultCanvasPixelSizeY;
+extern double defaultCanvasRotation;
+extern bool useUndo;
 
 #ifdef OTHERPLATFORM
 bool initOtherPlatform();
