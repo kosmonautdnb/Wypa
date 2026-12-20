@@ -5628,6 +5628,8 @@ void Canvas::fitCanvas() {
   for (int i = 0; i < 4; i++) {
     double kx = (i & 1) ? lx0 : lx1;
     double ky = (i & 2) ? ly0 : ly1;
+    kx *= control.pixelSizeX;
+    ky *= control.pixelSizeY;
     double rx = cos(a)*kx - sin(a)*ky;
     double ry = sin(a)*kx + cos(a)*ky;
     if (i == 0 || rx > lx) lx = rx;
