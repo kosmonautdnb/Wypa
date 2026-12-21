@@ -4059,6 +4059,25 @@ void updateCanvasPaintFlagByOverlay(Canvas *canvas, Overlay *overlay, Layer *sou
   }
 }
 
+void expandToBorder(Canvas *canvas, double *x0, double *y0, double *x1, double *y1) {
+  double nx,ny,l; bool flipped = false;
+  if (*x0 > *x1) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t; flipped = !flipped;}
+  nx = *x1 - *x0; ny = *y1 - *y0; l = sqrt(nx*nx+ny*ny);
+  if (l == 0) return;
+  nx /= l; ny /= l;
+  if (*x0 > 0 && (nx != 0)) {double k = -*x0 / nx; *x0 += nx * k; *y0 += ny * k;}
+  if (*x1 < canvas->width && (nx != 0)) {double k = -(*x1-canvas->width) / nx; *x1 += nx * k; *y1 += ny * k;}
+
+  if (*y0 > *y1) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t; flipped = !flipped;}
+  nx = *x1 - *x0; ny = *y1 - *y0; l = sqrt(nx*nx+ny*ny);
+  if (l == 0) return;
+  nx /= l; ny /= l;
+  if (*y0 > 0 && (ny != 0)) {double k = -*y0 / ny; *x0 += nx * k; *y0 += ny * k;}
+  if (*y1 < canvas->height && (ny != 0)) {double k = -(*y1-canvas->height) / ny; *x1 += nx * k; *y1 += ny * k;}
+
+  if (flipped) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t;}
+}
+
 void drawOverlay(int x0,int y0, int x1, int y1, Canvas *canvas, Layer *source, Overlay *overlay) {
 
   int w = overlay->lx1-overlay->lx0;
@@ -4124,14 +4143,22 @@ void drawOverlay(int x0,int y0, int x1, int y1, Canvas *canvas, Layer *source, O
       updateCanvas(canvas, x0, y0, x1, y1, l);
     } break;
     case OVERLAYTYPE_SEPERATINGLINEX: {
-      double cx = overlay->lx0; double cy = overlay->ly0; canvas->getCanvasPosFromLayerPos(source,cx,cy,cx,cy);
-      canvas->getScreenPos(cx,cy,cx,cy); cx -= canvas->screenPosX; cy -= canvas->screenPosY;
-      canvas->pixelLine(0,cy,canvas->width,cy,0xff00ffff);
+      double k = 100;
+      double cx0 = overlay->lx0-k; double cy0 = overlay->ly0; canvas->getCanvasPosFromLayerPos(source,cx0,cy0,cx0,cy0);
+      canvas->getScreenPos(cx0,cy0,cx0,cy0); cx0 -= canvas->screenPosX; cy0 -= canvas->screenPosY;
+      double cx1 = overlay->lx0+k; double cy1 = overlay->ly0; canvas->getCanvasPosFromLayerPos(source,cx1,cy1,cx1,cy1);
+      canvas->getScreenPos(cx1,cy1,cx1,cy1); cx1 -= canvas->screenPosX; cy1 -= canvas->screenPosY;
+      expandToBorder(canvas,&cx0,&cy0,&cx1,&cy1);
+      canvas->pixelLine(cx0,cy0,cx1,cy1,0xff00ffff);
     } break;
     case OVERLAYTYPE_SEPERATINGLINEY: {
-      double cx = overlay->lx0; double cy = overlay->ly0; canvas->getCanvasPosFromLayerPos(source,cx,cy,cx,cy);
-      canvas->getScreenPos(cx,cy,cx,cy); cx -= canvas->screenPosX; cy -= canvas->screenPosY;
-      canvas->pixelLine(cx,0,cx,canvas->height,0xff00ffff);
+      double k = 100;
+      double cx0 = overlay->lx0; double cy0 = overlay->ly0-k; canvas->getCanvasPosFromLayerPos(source,cx0,cy0,cx0,cy0);
+      canvas->getScreenPos(cx0,cy0,cx0,cy0); cx0 -= canvas->screenPosX; cy0 -= canvas->screenPosY;
+      double cx1 = overlay->lx0; double cy1 = overlay->ly0+k; canvas->getCanvasPosFromLayerPos(source,cx1,cy1,cx1,cy1);
+      canvas->getScreenPos(cx1,cy1,cx1,cy1); cx1 -= canvas->screenPosX; cy1 -= canvas->screenPosY;
+      expandToBorder(canvas,&cx0,&cy0,&cx1,&cy1);
+      canvas->pixelLine(cx0,cy0,cx1,cy1,0xff00ffff);
     } break;
     case OVERLAYTYPE_CANVASSPRITE: {
       l->init(w,h);
