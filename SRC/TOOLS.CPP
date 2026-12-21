@@ -3585,7 +3585,7 @@ void toolCanvasStuff() {
     currentCanvas->getScreenPos(lx,ly,lx,ly);
     drawMouseArrow2((int)lx,(int)ly);
   }
-  if (rulersOn && currentCanvas->control.rotation == 0) {
+  if (rulersOn && currentCanvas->control.rotation == 0 ) {
     int subSteps = 10;
     int borderOffset = 10;
     int lineOffset = 10;
