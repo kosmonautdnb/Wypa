@@ -1,3 +1,4 @@
+#define _CRT_SECURE_NO_WARNINGS
 // license: public domain
 #pragma GCC diagnostic ignored "-Wshift-count-overflow"
 #pragma GCC diagnostic ignored "-Wshift-count-negative"

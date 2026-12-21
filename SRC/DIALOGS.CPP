@@ -2067,6 +2067,7 @@ void dialogHotkeys(bool openIt) {
   HOTKEY_REFRESH
   HOTKEY_LAYERVISIBLE
   HOTKEY_CAPTUREMOUSE
+  HOTKEY_MOUSEORIGIN
   ImGui::EndChild();
   ImGui::Text("You can press <CTRL> on sliders to enter a value");
   ImGui::Text("You can exit at any time (without warning) with <CTRL>+<ESC>");

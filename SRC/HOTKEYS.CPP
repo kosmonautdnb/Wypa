@@ -82,6 +82,7 @@ void applyHotKeys() {
   unsigned int currentHotKey = currentKey | ((controlKeyId & (~CONTROLKEY_SHIFT)) << 16);
   switch (currentHotKey) {
   case HOTKEY_CAPTUREMOUSE: { captureMouse = !captureMouse; } break; // it's f1 it's ok to have it always enabled
+  case HOTKEY_MOUSEORIGIN: {mouseX = 0; mouseY = 0; } break;
   }
   if (hotKeysOff) {hotKeysOff = false; return;}
   if (!isHotKeyPossible()) return;

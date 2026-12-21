@@ -70,6 +70,7 @@
 #define HOTKEY_REFRESH HOTKEY(' ',false,false,"SPACE refresh whole paint area")
 #define HOTKEY_LAYERVISIBLE HOTKEY('v',false,false,"<v> Toggle visibility of active layer")
 #define HOTKEY_CAPTUREMOUSE HOTKEY(GL_VK_F1,false,false,"<F1> capture / uncapture mouse in window")
+#define HOTKEY_MOUSEORIGIN HOTKEY(GL_VK_F2,false,false,"<F2> this mouse position is at the origin")
 #define HOTKEY_SELECTUNDER HOTKEY('.',false,false,"<.> Switch through layers under mouse by transparency (double press)")
 
 void initHotkeys();
