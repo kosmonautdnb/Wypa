@@ -483,7 +483,7 @@ void drawMenuBar() {
         }
         ImGui::Separator();
         if (ImGui::BeginMenu("Rotation & zoom")) {
-          if (ImGui::MenuItem("Zoom to 100%")) {currentCanvas->control.zoomTo(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,100.f);}
+          if (ImGui::MenuItem("Zoom to 100%","<j>")) {currentCanvas->control.zoomTo(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,100.f);}
           if (ImGui::MenuItem("Zoom to 200%")) {currentCanvas->control.zoomTo(currentCanvas,canvasPixelCenterX,canvasPixelCenterY,200.f);}
           ImGui::Separator();
           if (ImGui::MenuItem("Canvas rotation to 0 degrees",NULL,false,currentCanvas->control.rotation != 0)) {currentCanvas->control.rotation = 0; shouldUpdateAll = true;}
@@ -496,12 +496,12 @@ void drawMenuBar() {
         ImGui::Separator();
         if (ImGui::BeginMenu("View locations")) {
           static bool wasStored = false;
-          if (ImGui::MenuItem("Fit to view")) {currentCanvas->fitCanvas(); shouldUpdateAll = true;}
+          if (ImGui::MenuItem("Fit to view","SHIFT<F>")) {currentCanvas->fitCanvas(); shouldUpdateAll = true;}
           if (ImGui::MenuItem("Center view")) {currentCanvas->centerCanvas(); shouldUpdateAll = true;}
-          if (ImGui::MenuItem("Scroll to layer origin",NULL, false, count == 1)) {currentCanvas->scrollToLayerOrigin(); shouldUpdateAll = true;}
+          if (ImGui::MenuItem("Scroll to layer origin","SHIFT<L>", false, count == 1)) {currentCanvas->scrollToLayerOrigin(); shouldUpdateAll = true;}
           ImGui::Separator();
           if (ImGui::MenuItem("Store scroll setting")) {currentCanvas->storeScroll(); wasStored = true;}
-          if (ImGui::MenuItem("Restore scroll setting",NULL,false,wasStored)) {currentCanvas->restoreScroll(); shouldUpdateAll = true;}
+          if (ImGui::MenuItem("Restore scroll setting","SHIFT<R>",false,wasStored)) {currentCanvas->restoreScroll(); shouldUpdateAll = true;}
           ImGui::EndMenu();
         }
         ImGui::Separator();
