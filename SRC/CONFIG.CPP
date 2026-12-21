@@ -97,7 +97,7 @@ double aspectRatio = 16.0/9.0;
 const char *logFileName = "WYPA.LOG";
 String appFolder;
 bool refreshMasked = true;
-int version = 104; const char *versionDesc = "Early alpha version for testing";
+int version = 105; const char *versionDesc = "Early alpha version for testing";
 bool captureMouse = true;
 double zoomStep = 1.25;
 double scrollKeyPixels = main_window_xres/20;
