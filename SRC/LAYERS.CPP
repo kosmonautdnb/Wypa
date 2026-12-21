@@ -4061,20 +4061,18 @@ void updateCanvasPaintFlagByOverlay(Canvas *canvas, Overlay *overlay, Layer *sou
 
 void expandToBorder(Canvas *canvas, double *x0, double *y0, double *x1, double *y1) {
   double nx,ny,l; bool flipped = false;
+  double boxX0 = 0; double boxY0 = 0; double boxX1 = canvas->width; double boxY1 = canvas->height;
   if (*x0 > *x1) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t; flipped = !flipped;}
-  nx = *x1 - *x0; ny = *y1 - *y0; l = sqrt(nx*nx+ny*ny);
-  if (l == 0) return;
-  nx /= l; ny /= l;
-  if (*x0 > 0 && (nx != 0)) {double k = -*x0 / nx; *x0 += nx * k; *y0 += ny * k;}
-  if (*x1 < canvas->width && (nx != 0)) {double k = -(*x1-canvas->width) / nx; *x1 += nx * k; *y1 += ny * k;}
-
+  nx = *x1 - *x0; ny = *y1 - *y0;
+  // x border clipping is guaranteed (and if it exceeds y range it clipps later)
+  if (nx != 0) {double k = (boxX0 - *x0) / nx; *x0 += nx * k; *y0 += ny * k;}
+  if (nx != 0) {double k = (boxX1 - *x1) / nx; *x1 += nx * k; *y1 += ny * k;}
+  if (nx == 0) {*y0 -= ny*1000.0; *y1 += ny*1000.0;}
   if (*y0 > *y1) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t; flipped = !flipped;}
-  nx = *x1 - *x0; ny = *y1 - *y0; l = sqrt(nx*nx+ny*ny);
-  if (l == 0) return;
-  nx /= l; ny /= l;
-  if (*y0 > 0 && (ny != 0)) {double k = -*y0 / ny; *x0 += nx * k; *y0 += ny * k;}
-  if (*y1 < canvas->height && (ny != 0)) {double k = -(*y1-canvas->height) / ny; *x1 += nx * k; *y1 += ny * k;}
-
+  nx = *x1 - *x0; ny = *y1 - *y0;
+  // clip yrange
+  if (*y0 < boxY0 && (ny != 0)) {double k = (boxY0 - *y0) / ny; *x0 += nx * k; *y0 += ny * k;}
+  if (*y1 > boxY1 && (ny != 0)) {double k = (boxY1 - *y1) / ny; *x1 += nx * k; *y1 += ny * k;}
   if (flipped) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t;}
 }
 
