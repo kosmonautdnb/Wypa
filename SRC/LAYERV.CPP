@@ -381,6 +381,12 @@ void drawLayerView() {
     if (ImGui::InvisibleButton(combined(String("##LAYERVIEWCHILDVISIBLE")+String::fromInt(i)).c_str(),ImVec2((float)svg->w,(float)svg->h))) {visible = !visible; shouldUpdateAll = true;}
     if (groupVisibility) l->state.visible = visible;
 
+    if (!locked(l,LOCK_PERMANENT)) {
+      ImGui::SameLine();
+      ImGui::TextColored(ImVec4(0,0,0,l->toolInfo.justPaintOnAlpha?1.0:0.25),"o"); toolTip("Just paint on alpha/opacity");
+      if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(0)) l->toolInfo.justPaintOnAlpha = !l->toolInfo.justPaintOnAlpha;
+    }
+
     ImGui::SameLine();
     //ImGui::Checkbox(combined(String("##LAYERVIEWCHILDSELECTED")+String::fromInt(i)).c_str(),&l->state.selected);
     //ImGui::SameLine();
