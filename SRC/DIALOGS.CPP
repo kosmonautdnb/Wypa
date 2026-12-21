@@ -1219,7 +1219,9 @@ void dialogDisplacementMap(bool openIt) {
     if (!ImGui::IsAnyItemActive()) {
       updateLayer = false;
       if ((unsigned int)layer < (unsigned int)currentCanvas->layers.size()) {
+        beforePaintOnAlpha(l);
         filterDisplacementMap(l->pixels, clone->pixels, l->width, l->height, displacementX*scale, displacementY*scale, type, l->pixelStates, l->hasSelection(), currentCanvas->layers[layer]);
+        afterPaintOnAlpha(l);
         repaintLayer(l,true);
       }
     }
@@ -3337,6 +3339,7 @@ void dialogBlur(bool openIt) {
         l->enlargenLayerBy(increaseLayerWidth, increaseLayerHeight, increaseLayerWidth, increaseLayerHeight);
         clone->enlargenLayerBy(increaseLayerWidth, increaseLayerHeight, increaseLayerWidth, increaseLayerHeight);
       }
+      beforePaintOnAlpha(l);
       switch(blurType) {
         case BLURTYPE_BOX: {filterBoxBlur(l->pixels,clone->pixels, l->width, l->height, boxWidth, boxHeight,l->pixelStates,l->hasSelection());} break;
         case BLURTYPE_RADIAL: {filterRadialBlur(l->pixels,clone->pixels, l->width, l->height, radialAngle, radialSize,l->pixelStates,l->hasSelection());} break;
@@ -3350,6 +3353,7 @@ void dialogBlur(bool openIt) {
         filterSubtract(l->pixels,clone->pixels,l->pixels,l->width,l->height);
         filterSetAlpha(l->pixels,l->width,l->height,255);
       }
+      afterPaintOnAlpha(l);
       if (layerIncrease) {
         cropTwo(l, clone);
       }
@@ -3473,7 +3477,9 @@ void dialogEmboss(bool openIt) {
     if (!ImGui::IsAnyItemActive()) {
       updateEmboss = false;
       if (clone->width == l->width && clone->height == l->height && (!locked(l,LOCK_ANY))) {
+        beforePaintOnAlpha(l);
         filterEmboss(l->pixels,clone->pixels, l->width, l->height, angle, l->pixelStates,l->hasSelection());
+        afterPaintOnAlpha(l);
         repaintLayer(l,true);
       }
     }
@@ -4157,10 +4163,12 @@ void dialogKeying(bool openIt) {
     if (!ImGui::IsAnyItemActive()) {
       updateIt = false;
       if (clone->width == l->width && clone->height == l->height && (!locked(l,LOCK_ANY))) {
+        beforePaintOnAlpha(l);
         switch(type) {
           case KEYINGTYPE_SIMPLE: {filterSimpleKeying(l->pixels,clone->pixels, l->width, l->height, channel, factor, l->pixelStates,l->hasSelection(),l->mode,binary,invert);} break;
           case KEYINGTYPE_COLOR: {filterColorKeying(l->pixels,clone->pixels, l->width, l->height, getUIntColor(foregroundColor), factor2, l->pixelStates,l->hasSelection(),l->mode,binary,invert);} break;
         }
+        afterPaintOnAlpha(l);
         repaintLayer(l,true);
       }
     }

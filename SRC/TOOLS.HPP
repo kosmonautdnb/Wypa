@@ -318,6 +318,9 @@ extern bool watershedSelectionOutside;
 extern Array<WatershedPoint> watershedPoints;
 
 void selectByColor(class Layer *l, unsigned int color);
+unsigned int paintOnAlpha_(unsigned int background, unsigned int foreground, bool premul);
+void beforePaintOnAlpha(class Layer *l);
+void afterPaintOnAlpha(class Layer *l2);
 
 class FormPoint {
 public:

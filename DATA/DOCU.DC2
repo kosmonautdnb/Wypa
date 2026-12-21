@@ -892,6 +892,7 @@
   "}" _N_
   "Filter{" _N_
     "You can stop most filters with the escape key." _N_
+    "If you have \"Paint by alpha\" enabled filters only affect opaque." _N_
     "" _N_
     "Difference clouds{" _N_
       "Creates a pseudo fractal mountain scape like thing." _N_

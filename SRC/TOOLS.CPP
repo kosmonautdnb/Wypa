@@ -635,6 +635,46 @@ static __inline unsigned int paintOnAlpha(unsigned int background, unsigned int 
   return (foreground & 0x00ffffff)|(oldAlpha<<24);
 }
 
+unsigned int paintOnAlpha_(unsigned int background, unsigned int foreground, bool premul) {
+  return paintOnAlpha(background, foreground, premul);
+}
+
+int paintOnAlphaLayerWidth = 0;
+int paintOnAlphaLayerHeight = 0;
+unsigned int *paintOnAlphaLayerData = NULL;
+Layer *paintOnAlphaLayer = NULL;
+bool paintOnAlphaPremul = false;
+
+void beforePaintOnAlpha(Layer *l) {
+  if (paintOnAlphaLayerData != NULL) {
+    delete[] paintOnAlphaLayerData;
+    paintOnAlphaLayerData = NULL;
+  }
+  paintOnAlphaLayer = NULL;
+  if (l == NULL) return;
+  if (l->toolInfo.justPaintOnAlpha) {
+    paintOnAlphaLayer = l;
+    paintOnAlphaLayerWidth = l->width;
+    paintOnAlphaLayerHeight = l->height;
+    paintOnAlphaPremul = l->mode == LAYERMODE_PREMULTIPLIEDALPHA ? true : false;
+    paintOnAlphaLayerData = new unsigned int[paintOnAlphaLayerWidth * paintOnAlphaLayerHeight];
+    memcpy(paintOnAlphaLayerData, l->pixels, paintOnAlphaLayerWidth*paintOnAlphaLayerHeight*sizeof(unsigned int));
+  }
+}
+
+void afterPaintOnAlpha(Layer *l2) {
+
+  if (l2->toolInfo.justPaintOnAlpha && l2 != NULL && paintOnAlphaLayerData != NULL && paintOnAlphaLayerWidth>0 && paintOnAlphaLayerHeight>0 && paintOnAlphaLayerWidth==l2->width && paintOnAlphaLayerHeight==l2->height) {
+    for (int i = 0; i < l2->width * l2->height; i++) l2->pixels[i] = paintOnAlpha(paintOnAlphaLayerData[i], l2->pixels[i], paintOnAlphaPremul);
+  }
+
+  if (paintOnAlphaLayerData != NULL) {
+    delete[] paintOnAlphaLayerData;
+    paintOnAlphaLayerData = NULL;
+  }
+}
+
+
 void bakeFormsIntoLayer(Layer *l, int formType) {
   if (l == NULL) return;
   if (locked(l,LOCK_PIXELS) && (formType == FORM_LINES || formType == FORM_FILLED)) return;

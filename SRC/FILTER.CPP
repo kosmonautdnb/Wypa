@@ -118,6 +118,7 @@ bool filterDifferenceClouds() {
     }
   }
   bool hasSelection = l->hasSelection();
+  beforePaintOnAlpha(l);
   for (int i3 = 0; i3 < l->width*l->height; i3++) {
     if ((!hasSelection)||(l->pixelStates[i3] & PIXELSTATE_SELECTED)) {
       unsigned int col = l->pixels[i3];
@@ -145,6 +146,7 @@ bool filterDifferenceClouds() {
       l->pixels[i3] = r|(g<<8)|(b<<16)|(a<<24);
     }
   }
+  afterPaintOnAlpha(l);
   repaintLayer(l,true);
   updatedPixels(l);
   afterUndoPoint();
@@ -174,12 +176,14 @@ bool filterNoise() {
   bool hasSelection = l->hasSelection();
   //srand(0);
   initNoise32();
+  beforePaintOnAlpha(l);
   for (int i3 = 0; i3 < l->width*l->height; i3++) {
     if ((!hasSelection)||(l->pixelStates[i3] & PIXELSTATE_SELECTED)) {
       int grey = noise32() & 255; //rand() & 255;
       l->pixels[i3] = grey|(grey<<8)|(grey<<16)|(255<<24);
     }
   }
+  afterPaintOnAlpha(l);
   repaintLayer(l,true);
   updatedPixels(l);
   afterUndoPoint();
@@ -258,6 +262,7 @@ bool filterSobelEdgeDetect() {
   }
 
   bool hasSelection = l->hasSelection();
+  beforePaintOnAlpha(l);
   for (int i3 = 0; i3 < l->width*l->height; i3++) {
     if ((!hasSelection)||(l->pixelStates[i3] & PIXELSTATE_SELECTED)) {
       int r = (int)(values[i3*3+0]*255);
@@ -273,7 +278,7 @@ bool filterSobelEdgeDetect() {
       l->pixels[i3] = r|(g<<8)|(b<<16)|(a<<24);
     }
   }
-
+  afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -295,6 +300,7 @@ bool filterMorphologicalEdgeDetect() {
   int posX[5] ={0,-1,1,0,0};
   int posY[5] ={0,0,0,-1,1};
   bool first2 = true;
+  beforePaintOnAlpha(l);
   for (int y = 0; y < l->height; y++) {
     for (int x = 0; x < l->width; x++) {
       int i3 = x + y * l->width;
@@ -337,6 +343,7 @@ bool filterMorphologicalEdgeDetect() {
       }
     }
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -355,6 +362,7 @@ bool filterAlphaSoften() {
   memcpy(&source[0],l->pixels,l->width*l->height*sizeof(unsigned int));
   int posX[5] ={0,-1,1,0,0};
   int posY[5] ={0,0,0,-1,1};
+  beforePaintOnAlpha(l);
   for (int y = 0; y < l->height; y++) {
     for (int x = 0; x < l->width; x++) {
       if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
@@ -387,6 +395,7 @@ bool filterAlphaSoften() {
       }
     }
   }
+  afterPaintOnAlpha(l);
   repaintLayer(l,true);
   updatedPixels(l);
   afterUndoPoint();
@@ -1097,6 +1106,7 @@ bool filterDenoise() {
   Array<unsigned int> _b;
   _a.resize(3*3+1);
   _b.resize(3*3+1);
+  beforePaintOnAlpha(l);
   for (int y = 0; y < (int)l->height; y++) {
     for (int x = 0; x < (int)l->width; x++) {
       if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
@@ -1130,6 +1140,7 @@ bool filterDenoise() {
       }
     }
   }
+  afterPaintOnAlpha(l);
   repaintLayer(l,true);
   updatedPixels(l);
   afterUndoPoint();
@@ -1147,6 +1158,7 @@ bool filterSharpen() {
   memcpy(&source[0],l->pixels,l->width*l->height*sizeof(unsigned int));
   int posX[5] ={0,-1,1,0,0};
   int posY[5] ={0,0,0,-1,1};
+  beforePaintOnAlpha(l);
   for (int y = 0; y < (int)l->height; y++) {
     for (int x = 0; x < (int)l->width; x++) {
       int i3 = x + y * (int)l->width;
@@ -1195,6 +1207,7 @@ bool filterSharpen() {
       }
     }
   }
+  afterPaintOnAlpha(l);
   repaintLayer(l,true);
   updatedPixels(l);
   afterUndoPoint();
@@ -1242,6 +1255,7 @@ bool filterXBRAntialias() {
   Array<unsigned int> dest; Templated<unsigned int>::arrayResize(dest, w*2*h*2);
   superXBR(&source[0],&dest[0],w,h); // somehow this algorithm is a bit broken, sorry.. Not my fault currently..
 
+  beforePaintOnAlpha(l);
   for (int y = 0; y < h; y++) {
     for (int x = 0; x < w; x++) {
       if ((!hasSelection)||(l->pixelStates[(x+x0)+(y+y0)*l->width] & PIXELSTATE_SELECTED)) {
@@ -1258,6 +1272,7 @@ bool filterXBRAntialias() {
       }
     }
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -1386,6 +1401,7 @@ bool filterHistogramMatching(Layer *histogramSource) {
   }
 
   beforeUndoPoint();
+  beforePaintOnAlpha(l);
   for (int i2 = 0; i2 < (int)(a->width*a->height); i2++) {
     unsigned int col = a->pixels[i2];
     int r = col & 255;
@@ -1403,6 +1419,8 @@ bool filterHistogramMatching(Layer *histogramSource) {
     if (b > 255) b = 255;
     a->pixels[i2] = r|(g<<8)|(b<<16)|(col & 0xff000000);
   }
+  afterPaintOnAlpha(l);
+
   updatedPixels(a);
   afterUndoPoint();
   repaintLayer(a,true);
@@ -1523,6 +1541,8 @@ bool filterClahe(float claheConstant, int cellSize) {
     }
   }
 
+  beforePaintOnAlpha(l);
+
   double grey2s[3*3];
   double lk = sqrt(tileW*tileW+tileH*tileH);
   {for (int y = 0, ky = 0; y < l->height; y += tileH,ky++) {
@@ -1578,6 +1598,7 @@ bool filterClahe(float claheConstant, int cellSize) {
       }
     }
   }}
+  afterPaintOnAlpha(l);
 
   updatedPixels(l);
   afterUndoPoint();
@@ -1644,6 +1665,8 @@ bool filterColorTransfer(class Layer *colorSource) {
   }
 
   beforeUndoPoint();
+  beforePaintOnAlpha(al);
+
   for (int m = 0; m < al->width*al->height; m++) {
     unsigned int col = al->pixels[m];
     int r = col & 255;
@@ -1653,6 +1676,8 @@ bool filterColorTransfer(class Layer *colorSource) {
     if (bin >= bins) bin = bins-1;
     al->pixels[m] = binColors[bin]|(col & 0xff000000);
   }
+  afterPaintOnAlpha(al);
+
   updatedPixels(al);
   afterUndoPoint();
   repaintLayer(al,true);
@@ -1665,6 +1690,7 @@ bool filterSepia() {
   if (locked(l,LOCK_ANY)) return false;
 
   beforeUndoPoint();
+  beforePaintOnAlpha(l);
   for (int i = 0; i < l->width*l->height; i++) {
     unsigned int col = l->pixels[i];
     int r = col & 255;
@@ -1678,6 +1704,7 @@ bool filterSepia() {
     if (bNew > 255) bNew = 255;
     l->pixels[i] = rNew | (gNew << 8) | (bNew << 16) | (col & 0xff000000);
   }
+  afterPaintOnAlpha(l);
   updatedPixels(l);
   afterUndoPoint();
   repaintLayer(l,true);
@@ -1697,6 +1724,8 @@ bool filterSchraffur(float blackLineWidth, float transparentLineWidth, float ang
   if (all <= 0 || blackLineWidth <= 0 || transparentLineWidth <= 0) return false;
   bool hasSelection = l->hasSelection();
   beforeUndoPoint();
+  beforePaintOnAlpha(l);
+
   for (int y = 0; y < l->height; y++) {
     for (int x = 0; x < l->width; x++) {
       if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
@@ -1732,6 +1761,7 @@ bool filterSchraffur(float blackLineWidth, float transparentLineWidth, float ang
       }
     }
   }
+  afterPaintOnAlpha(l);
   updatedPixels(l);
   afterUndoPoint();
   repaintLayer(l,true);
@@ -1747,6 +1777,7 @@ bool filterCheckerboard(int w, int h, int xp, int yp) {
   bool hasSelection = l->hasSelection();
 
   beforeUndoPoint();
+  beforePaintOnAlpha(l);
   for (int y = 0; y < l->height; y++) {
     for (int x = 0; x < l->width; x++) {
       if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
@@ -1756,6 +1787,7 @@ bool filterCheckerboard(int w, int h, int xp, int yp) {
       }
     }
   }
+  afterPaintOnAlpha(l);
   updatedPixels(l);
   afterUndoPoint();
   repaintLayer(l,true);
@@ -1780,6 +1812,7 @@ bool filterHistogramMatchingColored(Layer *histogramSource) {
   Array<double> targetCDF; targetCDF.resize(256);
 
   beforeUndoPoint();
+  beforePaintOnAlpha(l);
   // it may be that the order of channels is "important" here
   int ch[3];
   for (int channel = 0; channel < 3; channel++) {
@@ -1833,7 +1866,7 @@ bool filterHistogramMatchingColored(Layer *histogramSource) {
         for (int j = d+1; j < e; j++) matching[j] = (j-d)*(matching[e]-matching[d])/(e-d)+matching[d];
       }
     }
-  
+
     for (int i2 = 0; i2 < (int)(a->width*a->height); i2++) {
       unsigned int col = a->pixels[i2];
       ch[0] = col & 255;
@@ -1849,6 +1882,7 @@ bool filterHistogramMatchingColored(Layer *histogramSource) {
       a->pixels[i2] = ch[0]|(ch[1]<<8)|(ch[2]<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(l);
   updatedPixels(a);
   afterUndoPoint();
   repaintLayer(a,true);
@@ -1884,6 +1918,8 @@ bool filterSoften() {
   Array<int> medians; medians.resize(mw*3); int *medians2 = &medians[0];
   Array<int> countSort; countSort.resize(256); int *countSort2 = &countSort[0];
   beforeUndoPoint();
+  beforePaintOnAlpha(l);
+
   initStatusBar();
   for (int y = 0; y < (int)height; y++) {
     if ((y % 100)==0) UPDATESTATUSBARWITHBREAK(memcpy(dest,source,width*height*sizeof(unsigned int)));
@@ -1974,6 +2010,7 @@ bool filterSoften() {
       }
     }
   }
+  afterPaintOnAlpha(l);
   updatedPixels(l);
   afterUndoPoint();
   repaintLayer(l,true);
@@ -1995,6 +2032,8 @@ bool filterBlackWhiteOCR() {
 
   initStatusBar();
   bool hasSelection = l->hasSelection();
+
+  beforePaintOnAlpha(l);
 
   for (int y = 0; y < l->height; y++) {
     if ((y % 100)==0) UPDATESTATUSBARWITHBREAK(memcpy(l->pixels,&source[0],l->width*l->height*sizeof(unsigned int)));
@@ -2038,6 +2077,8 @@ bool filterBlackWhiteOCR() {
       }
     }
   }
+  afterPaintOnAlpha(l);
+
   updatedPixels(l);
   afterUndoPoint();
   repaintLayer(l,true);
@@ -2061,6 +2102,8 @@ bool filterBayerDither() {
 
   float *lumis = luminanceValues;
 
+  beforePaintOnAlpha(l);
+
   for (int y = 0; y < l->height; y++) {
     for (int x = 0; x < l->width; x++) {
       if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
@@ -2076,6 +2119,7 @@ bool filterBayerDither() {
       }
     }
   }
+  afterPaintOnAlpha(l);
   updatedPixels(l);
   afterUndoPoint();
   repaintLayer(l,true);
@@ -2474,6 +2518,7 @@ bool filterSelectionDistanceField(Layer *layer) {
     }
   }
 
+  beforePaintOnAlpha(l);
   double md = sqrt(maxDist); if (md == 0) md = 1;
   for (int y2 = 0; y2 < layer->height; y2++) {
     for (int x2 = 0; x2 < layer->width; x2++) {
@@ -2489,6 +2534,7 @@ bool filterSelectionDistanceField(Layer *layer) {
       }
     }
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -2531,6 +2577,7 @@ bool filterSelectionAverageColor(Layer *layer, bool withLight) {
 
     ImVec4 col3 = getImVec4Color(col); float h2=0,s2=0,l2=0; getHsl(col3, &h2, &s2 ,&l2);
 
+    beforePaintOnAlpha(l);
     for (int y2 = 0; y2 < layer->height; y2++) {
       for (int x2 = 0; x2 < layer->width; x2++) {
         unsigned char here = layer->pixelStates[x2+y2*layer->width];
@@ -2548,6 +2595,7 @@ bool filterSelectionAverageColor(Layer *layer, bool withLight) {
         }
       }
     }
+    afterPaintOnAlpha(l);
   }
 
   repaintLayer(l,true);
@@ -2585,6 +2633,7 @@ bool filterPixelate(int cellSizeX, int cellSizeY) {
   }}
 
 
+  beforePaintOnAlpha(l);
   {for (int y = 0; y < l->height; y++) {
     int dy = y / cellSizeY;
     for (int x = 0; x < l->width; x++) {
@@ -2600,6 +2649,7 @@ bool filterPixelate(int cellSizeX, int cellSizeY) {
       }
     }
   }}
+  afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -2615,6 +2665,7 @@ bool filterSelectionVerticalGradient(Layer *layer) {
 
   beforeUndoPoint();
 
+  beforePaintOnAlpha(l);
   for (int x2 = 0; x2 < layer->width; x2++) {
     int gradientStart = -1;
     for (int y2 = 0; y2 < layer->height+1; y2++) {
@@ -2636,6 +2687,7 @@ bool filterSelectionVerticalGradient(Layer *layer) {
       }
     }
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -2832,6 +2884,7 @@ bool filterFillAlphaHoles(class Layer *layer, bool forAlpha) {
     }
   }}
 
+  //beforePaintOnAlpha(l);
   for (int i = 0; i < layer->width * layer->height; i++) {
     float r = p2[i*5+0];
     float g = p2[i*5+1];
@@ -2847,6 +2900,7 @@ bool filterFillAlphaHoles(class Layer *layer, bool forAlpha) {
       layer->pixels[i] = (ri)|(gi<<8)|(bi<<16)|(ai<<24);
     }
   }
+  //afterPaintOnAlpha(l);
 
   repaintLayer(l,true);
   updatedPixels(l);
@@ -3162,6 +3216,7 @@ bool filterHalftone(Layer *layer, float cellSize, int type, float dotScale) {
     } break;
   }
 
+  beforePaintOnAlpha(layer);
   HalfToneMap **_toneMaps = &toneMaps[0]; int _toneMapsCount = (int)toneMaps.size();
   if (_toneMapsCount <= 4) {
     for (int y = 0; y < layer->height; y++) {
@@ -3222,6 +3277,7 @@ bool filterHalftone(Layer *layer, float cellSize, int type, float dotScale) {
       }
     }
   }  
+  afterPaintOnAlpha(layer);
 
   for (int i = 0; i < (int)toneMaps.size(); i++) {delete toneMaps[i];} toneMaps.clear();
   repaintLayer(layer,true);
@@ -3306,6 +3362,8 @@ bool filterMedianize(Layer *layer, float cellSize) {
     }
   }}
 
+
+  beforePaintOnAlpha(l);
   {for (int y = 0; y < l->height; y++) {
     for (int x = 0; x < l->width; x++) {
       unsigned int col = l->pixels[x+y*l->width];
@@ -3328,6 +3386,7 @@ bool filterMedianize(Layer *layer, float cellSize) {
       l->pixels[x+y*l->width] = color;
     }
   }}
+  afterPaintOnAlpha(l);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
@@ -3489,6 +3548,7 @@ bool filterSegmentation(class Layer *layer, int cellCountX, int cellCountY) {
     weight[label] += 1;
   }
 
+  beforePaintOnAlpha(l);
   for (int i5 = 0; i5 < l->width * l->height; i5++) {
     unsigned int label = blurred[i5];
     int w = weight[label];
@@ -3499,6 +3559,7 @@ bool filterSegmentation(class Layer *layer, int cellCountX, int cellCountY) {
     int a = alpha[label] / w;
     l->pixels[i5] = r | (g<<8) | (b<<16) | (a<<24);
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
@@ -3632,6 +3693,7 @@ bool filterSprinkled(class Layer *layer, float minRad, float maxRad, int maxCoun
     }
   }
 
+  beforePaintOnAlpha(l);
   for (int j = 0; j < l->width * l->height; j++) {
     float w = weight_[j]; 
     if (w != 0) {
@@ -3650,6 +3712,7 @@ bool filterSprinkled(class Layer *layer, float minRad, float maxRad, int maxCoun
       l->pixels[j] = r|(g<<8)|(b<<16)|(a<<24);
     }
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
@@ -3790,6 +3853,7 @@ bool filterSprinkleBlackWhite(class Layer *layer, float minRad, float maxRad, bo
     }
   }
 
+  beforePaintOnAlpha(l);
   for (int j = 0; j < l->width * l->height; j++) {
     float w = weight_[j]; 
     if (w != 0) {
@@ -3809,6 +3873,7 @@ bool filterSprinkleBlackWhite(class Layer *layer, float minRad, float maxRad, bo
       l->pixels[j] = r|(g<<8)|(b<<16)|(a<<24);
     } else l->pixels[j] = 0xff000000;
   }
+  afterPaintOnAlpha(l);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
@@ -3841,6 +3906,8 @@ bool filterComic(class Layer *layer, float steps, bool sat) {
 
   float lightnessRange = maxLightness - minLightness;
 
+  beforePaintOnAlpha(layer);
+
   {for (int i = 0; i < layer->width * layer->height; i++) {
     double h = hue[i];
     double s = saturation[i];
@@ -3868,6 +3935,8 @@ bool filterComic(class Layer *layer, float steps, bool sat) {
   filterMedianBlur(layer->pixels, &blurred[0], layer->width, layer->height, kernel, kernel, layer->pixelStates, false, false, false, false,0);
   if (escapeWasPressed) {revertToBeforeUndoPoint(); return false;}
 
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -3880,6 +3949,8 @@ bool filterLuminanceBlackWhite(class Layer *layer, float luminanceBridgeBottom, 
   float *lumis = luminanceValues;
   Layer *l = layer;
   bool hasSelection = l->hasSelection();
+
+  beforePaintOnAlpha(l);
   for (int i = 0; i < (int)(l->width * l->height); i++) {
     if ((!hasSelection) || (l->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = l->pixels[i];
@@ -3900,6 +3971,8 @@ bool filterLuminanceBlackWhite(class Layer *layer, float luminanceBridgeBottom, 
       l->pixels[i] = grey|(grey<<8)|(grey<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(l);
+
   return true;
 }
 
@@ -3908,6 +3981,7 @@ bool filterCache(class Layer *layer, int leftRight, int topBottom, unsigned int 
   if (locked(layer,LOCK_ANY)) return false;
   beforeUndoPoint();
 
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < layer->height; y++) {
     for (int x = 0; x < layer->width; x++) {
       bool cache = false;
@@ -3916,6 +3990,8 @@ bool filterCache(class Layer *layer, int leftRight, int topBottom, unsigned int 
       if (cache) layer->pixels[x+y*layer->width] = color;
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -4021,6 +4097,7 @@ bool filterVoronoi(class Layer *layer, int pointCount) {
     }
   }
 
+  beforePaintOnAlpha(layer);
   for (int m = 0; m < wh; m++) {
     unsigned int cell = p[m];
     if (cell < (unsigned int)pointCount) {
@@ -4032,6 +4109,7 @@ bool filterVoronoi(class Layer *layer, int pointCount) {
       layer->pixels[m] = r | (g << 8) | (b <<16) | (a <<24);
     }
   }
+  afterPaintOnAlpha(layer);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
@@ -4043,6 +4121,8 @@ bool filterSetComponentsHSL(Layer *layer, bool hueOn, bool saturationOn, bool li
   if (layer == NULL) return false;
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width*layer->height); i++) {
     if ((!hasSelection) || (layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       ImVec4 c = getImVec4Color(layer->pixels[i]);
@@ -4055,6 +4135,8 @@ bool filterSetComponentsHSL(Layer *layer, bool hueOn, bool saturationOn, bool li
       layer->pixels[i] = getUIntColor(c);
     }
   }
+  afterPaintOnAlpha(layer);
+
   updatedPixels(layer);
   return true;
 }
@@ -4063,6 +4145,8 @@ bool filterSetComponentsRGB(Layer *layer, bool rOn, bool gOn, bool bOn, float re
   if (layer == NULL) return false;
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width*layer->height); i++) {
     if ((!hasSelection) || (layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4075,6 +4159,8 @@ bool filterSetComponentsRGB(Layer *layer, bool rOn, bool gOn, bool bOn, float re
       layer->pixels[i] = r|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   updatedPixels(layer);
   return true;
 }
@@ -4087,6 +4173,8 @@ bool filterHatcherize(class Layer *layer, float lineWidth, float intensity, floa
   beforeUndoPoint();
   if (crossed) intensity *= 0.5f;
   float *lumas = luminanceValues;
+
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < layer->height; y++) {
     for (int x = 0; x < layer->width; x++) {
       if ((!hasSelection)||(layer->pixelStates[x+y*layer->width] & PIXELSTATE_SELECTED)) {
@@ -4133,6 +4221,7 @@ bool filterHatcherize(class Layer *layer, float lineWidth, float intensity, floa
       }
     }
   }
+  afterPaintOnAlpha(layer);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
@@ -4145,6 +4234,8 @@ bool filterPastelize(Layer *layer) {
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
   float *lumas = luminanceValues;
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width * layer->height); i++) {
     if ((!hasSelection)||(layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4171,6 +4262,8 @@ bool filterPastelize(Layer *layer) {
       layer->pixels[i] = (r)|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   return true;
@@ -4185,6 +4278,8 @@ bool filterFisheye(class Layer *layer, float zScale, float zPow) {
   Array<unsigned int> source; Templated<unsigned int>::arrayResize(source, layer->width * layer->height); memcpy(&source[0], &layer->pixels[0], source.size()*sizeof(unsigned int));
   bool hasSelection = layer->hasSelection();
   double diag = sqrt(layer->width*0.5*layer->width*0.5+layer->height*0.5*layer->height*0.5);
+
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < (int)layer->height; y++) {
     for (int x = 0; x < (int)layer->width; x++) {
       if ((!hasSelection)||(layer->pixelStates[x+y*layer->width] & PIXELSTATE_SELECTED)) {
@@ -4208,6 +4303,8 @@ bool filterFisheye(class Layer *layer, float zScale, float zPow) {
       }
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -4219,6 +4316,8 @@ bool filterBWR(Layer *layer) { // black white red
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
   float *lumas = luminanceValues;
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width * layer->height); i++) {
     if ((!hasSelection)||(layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4241,6 +4340,8 @@ bool filterBWR(Layer *layer) { // black white red
       layer->pixels[i] = (r)|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   return true;
@@ -4254,6 +4355,8 @@ bool filterWaterdrop(class Layer *layer,float freq,float disp,float wobble) {
   Array<unsigned int> source; Templated<unsigned int>::arrayResize(source, layer->width * layer->height); memcpy(&source[0], &layer->pixels[0], source.size()*sizeof(unsigned int));
   bool hasSelection = layer->hasSelection();
   double diag = sqrt(layer->width*0.5*layer->width*0.5+layer->height*0.5*layer->height*0.5);
+
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < (int)layer->height; y++) {
     for (int x = 0; x < (int)layer->width; x++) {
       if ((!hasSelection)||(layer->pixelStates[x+y*layer->width] & PIXELSTATE_SELECTED)) {
@@ -4275,6 +4378,8 @@ bool filterWaterdrop(class Layer *layer,float freq,float disp,float wobble) {
       }
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -4290,6 +4395,8 @@ bool filterTileDist(class Layer *layer, float tileWidth, float tileHeight, float
   beforeUndoPoint();
   Array<unsigned int> source; Templated<unsigned int>::arrayResize(source, layer->width * layer->height); memcpy(&source[0], &layer->pixels[0], source.size()*sizeof(unsigned int));
   bool hasSelection = layer->hasSelection();
+
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < (int)layer->height; y++) {
     for (int x = 0; x < (int)layer->width; x++) {
       if ((!hasSelection)||(layer->pixelStates[x+y*layer->width] & PIXELSTATE_SELECTED)) {
@@ -4308,6 +4415,8 @@ bool filterTileDist(class Layer *layer, float tileWidth, float tileHeight, float
       }
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -4319,6 +4428,8 @@ bool filterGYW(Layer *layer) { // green yellow white
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
   float *lumas = luminanceValues;
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width * layer->height); i++) {
     if ((!hasSelection)||(layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4349,6 +4460,8 @@ bool filterGYW(Layer *layer) { // green yellow white
       layer->pixels[i] = (r)|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   return true;
@@ -4359,6 +4472,9 @@ bool filterBVYW(Layer *layer) { // blue violet yellow white
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
   float *lumas = luminanceValues;
+
+  beforePaintOnAlpha(layer);
+
   for (int i = 0; i < (int)(layer->width * layer->height); i++) {
     if ((!hasSelection)||(layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4391,6 +4507,8 @@ bool filterBVYW(Layer *layer) { // blue violet yellow white
       layer->pixels[i] = (r)|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   return true;
@@ -4401,6 +4519,8 @@ bool filterBRW(Layer *layer) { // blue red white
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
   float *lumas = luminanceValues;
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width * layer->height); i++) {
     if ((!hasSelection)||(layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4427,6 +4547,8 @@ bool filterBRW(Layer *layer) { // blue red white
       layer->pixels[i] = (r)|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   return true;
@@ -4440,6 +4562,8 @@ bool filterDist(class Layer *layer, float influence, int seed) {
   Array<unsigned int> source; Templated<unsigned int>::arrayResize(source, layer->width * layer->height); memcpy(&source[0], &layer->pixels[0], source.size()*sizeof(unsigned int));
   bool hasSelection = layer->hasSelection();
   initStatusBar();
+
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < (int)layer->height; y++) {
     if ((y & 15)==0) updateStatusBar();
     for (int x = 0; x < (int)layer->width; x++) {
@@ -4490,6 +4614,8 @@ bool filterDist(class Layer *layer, float influence, int seed) {
       }
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -4500,6 +4626,8 @@ bool filterWhitePaper(Layer *layer) {
   if (layer == NULL) return false;
   if (locked(layer,LOCK_ANY)) return false;
   bool hasSelection = layer->hasSelection();
+
+  beforePaintOnAlpha(layer);
   for (int i = 0; i < (int)(layer->width * layer->height); i++) {
     if ((!hasSelection)||(layer->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = layer->pixels[i];
@@ -4529,6 +4657,8 @@ bool filterWhitePaper(Layer *layer) {
       layer->pixels[i] = (r)|(g<<8)|(b<<16)|(col & 0xff000000);
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   return true;
@@ -4544,6 +4674,8 @@ bool filterFlatNoise(class Layer *layer, float influence, bool circularOn, float
   influence *= sqrt(layer->width*layer->width+layer->height*layer->height)*0.1;
   initStatusBar();
   initNoise32();
+
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < (int)layer->height; y++) {
     if ((y & 15)==0) updateStatusBar();
     for (int x = 0; x < (int)layer->width; x++) {
@@ -4590,6 +4722,8 @@ bool filterFlatNoise(class Layer *layer, float influence, bool circularOn, float
       }
     }
   }
+  afterPaintOnAlpha(layer);
+
   repaintLayer(layer,true);
   updatedPixels(layer);
   afterUndoPoint();
@@ -4605,6 +4739,7 @@ bool filterNonMaximumSupressionPoints(class Layer *layer, float intensity) {
   bool hasSelection = layer->hasSelection();
   unsigned int *source_ = &source[0];
 
+  beforePaintOnAlpha(layer);
   for (int y = 0; y < (int)layer->height; y++) {
     for (int x = 0; x < (int)layer->width; x++) {
       if ((!hasSelection)||(layer->pixelStates[x+y*layer->width] & PIXELSTATE_SELECTED)) {
@@ -4649,6 +4784,7 @@ bool filterNonMaximumSupressionPoints(class Layer *layer, float intensity) {
       }
     }
   }
+  afterPaintOnAlpha(layer);
 
   repaintLayer(layer,true);
   updatedPixels(layer);
