@@ -4107,6 +4107,7 @@ void drawOverlay(int x0,int y0, int x1, int y1, Canvas *canvas, Layer *source, O
   Layer *l = new Layer(); reverseLastLayerIdCountUp();
   switch(overlay->type) {
     case OVERLAYTYPE_NORMAL: {
+      double r = canvas->control.rotation; canvas->control.rotation = 0; canvas->control.setCanvasTransform(canvas);
       double lx = canvas->screenPosX, ly = canvas->screenPosY; canvas->getCanvasPos(lx,ly,lx,ly);
       l->init(w,h);
       l->setLayerPos(lx+overlay->cx0*sx,ly+overlay->cy0*sy);
@@ -4125,6 +4126,7 @@ void drawOverlay(int x0,int y0, int x1, int y1, Canvas *canvas, Layer *source, O
       }
       updateCanvasPaintFlagByOverlay(canvas,overlay,source,l);
       updateCanvas(canvas, x0, y0, x1, y1, l);
+      canvas->control.rotation = r; canvas->control.setCanvasTransform(canvas);
     } break;
     case OVERLAYTYPE_ANNOTATION: {
       l->init(1,1);
