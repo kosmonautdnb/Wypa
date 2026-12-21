@@ -4452,8 +4452,19 @@ void dialogGetLayersFromPicture(bool openIt) {
 
 void dialogUpdateLayer(bool openIt) {
   static int expandLeft = 0, expandRight = 0, expandTop = 0, expandBottom = 0;
-  DIALOGSTART("Update layer");
+  static double x0=0,y0=0,x1=0,y1=0;
   Layer *l = currentCanvas->getActiveLayer();
+
+  if (openIt) {
+    if (l != NULL) {
+      x0 = 0;
+      y0 = 0;
+      x1 = l->width;
+      y1 = l->height;
+    }
+  }
+
+  DIALOGSTART("Update layer");
   if (l != NULL) {
     ImGui::Text("Layer type:%s", layerTypeNames[l->type]);
     switch(l->type) {
@@ -4474,11 +4485,50 @@ void dialogUpdateLayer(bool openIt) {
     ImGui::Text("New layer pixel data width %d\n", newWidth);
     ImGui::Text("New layer pixel data height %d\n", newHeight);
     ImGui::Text("");
+    ImGui::Separator();
+    int layerX0 = -expandLeft; int layerX1 = l->width + expandRight;
+    int layerY0 = -expandTop; int layerY1 = l->height + expandBottom;
+    int k;
     ImGui::PushItemWidth(64+16*2);
-    ImGui::Text("Expand top"); ImGui::SameLine(); ImGui::InputInt("##DIALOGUPDATELAYEREXPANDTOP",&expandTop); toolTip("Expand the layer by this pixel count on the top");
+    k = (int)(layerX1-layerX0);ImGui::Text("Layer width");ImGui::SameLine();if (ImGui::InputInt("##DIALOGUPDATELAYERLAYERWIDTH",&k)) {layerX1 = layerX0 + k;} else toolTip("The width of the layer in pixels");
+    k = (int)(layerY1-layerY0);ImGui::Text("Layer height");ImGui::SameLine();if (ImGui::InputInt("##DIALOGUPDATELAYERLAYERHEIGHT",&k)) {layerY1 = layerY0 + k;} else toolTip("The height of the layer in pixels");
+    k = (int)(layerX0);ImGui::Text("Layer x");ImGui::SameLine();if (ImGui::InputInt("##DIALOGUPDATELAYERLAYERX",&k)) {int v = layerX1-layerX0;layerX0 = k;layerX1 = layerX0+v;} else toolTip("The x position of the layer in pixels");
+    k = (int)(layerY0);ImGui::Text("Layer y");ImGui::SameLine();if (ImGui::InputInt("##DIALOGUPDATELAYERLAYERY",&k)) {int v = layerY1-layerY0;layerY0 = k;layerY1 = layerY0+v;} else toolTip("The y position of the layer in pixels");
+    ImGui::PopItemWidth();
+    double w = layerX1-layerX0;
+    double h = layerY1-layerY0;
+    if (w < 1) w = 1;
+    if (h < 1) h = 1;
+    if (ImGui::Button("tl##DIALOGUPDATELAYERTL")) {layerX0 = (int)x0;layerY0 = (int)y0;} else toolTip("Layer is at the upper left of the current layer");
+    ImGui::SameLine();
+    if (ImGui::Button("tc##DIALOGUPDATELAYERTC")) {layerX0 = (int)((x0+x1)/2-w/2);layerY0 = (int)y0;} else toolTip("Layer is at the upper center of the current layer");
+    ImGui::SameLine();
+    if (ImGui::Button("tr##DIALOGUPDATELAYERTR")) {layerX0 = (int)(x1-w);layerY0 = (int)(y0);} else toolTip("Layer is at the upper right of the current layer");
+  
+    if (ImGui::Button("cl##DIALOGUPDATELAYERCL")) {layerX0 = (int)(x0);layerY0 = (int)((y0+y1)/2-h/2);} else toolTip("Layer is at the mid left of the current layer");
+    ImGui::SameLine();
+    if (ImGui::Button("cc##DIALOGUPDATELAYERCC")) {layerX0 = (int)((x0+x1)/2-w/2);layerY0 = (int)((y0+y1)/2-h/2);} else toolTip("Layer is at the center of the current layer");
+    ImGui::SameLine();
+    if (ImGui::Button("cr##DIALOGUPDATELAYERCR")) {layerX0 = (int)(x1-w);layerY0 = (int)((y0+y1)/2-h/2);} else toolTip("Layer is at the mid right of the current layer");
+  
+    if (ImGui::Button("bl##DIALOGUPDATELAYERBL")) {layerX0 = (int)x0;layerY0 = (int)(y1-h);} else toolTip("Layer is at the bottom left of the current layer");
+    ImGui::SameLine();
+    if (ImGui::Button("bc##DIALOGUPDATELAYERBC")) {layerX0 = (int)((x0+x1)/2-w/2);layerY0 = (int)(y1-h);} else toolTip("Layer is at the bottom center of the current layer");
+    ImGui::SameLine();
+    if (ImGui::Button("br##DIALOGUPDATELAYERBR")) {layerX0 = (int)(x1-w);layerY0 = (int)(y1-h);} else toolTip("Layer is at the bottom right of the current layer");
+  
+    layerX1 = (int)(layerX0+w);
+    layerY1 = (int)(layerY0+h);
+    expandLeft = -layerX0; expandRight = layerX1 - l->width;
+    expandTop = -layerY0; expandBottom = layerY1 - l->height;
+    ImGui::Separator();
+    ImGui::Text("");
+
+    ImGui::PushItemWidth(64+16*2);
     ImGui::Text("Expand left"); ImGui::SameLine(); ImGui::InputInt("##DIALOGUPDATELAYEREXPANDLEFT",&expandLeft); toolTip("Expand the layer by this pixel count on the left");
-    ImGui::Text("Expand bottom"); ImGui::SameLine(); ImGui::InputInt("##DIALOGUPDATELAYEREXPANDBOTTOM",&expandBottom); toolTip("Expand the layer by this pixel count on the bottom");
+    ImGui::Text("Expand top"); ImGui::SameLine(); ImGui::InputInt("##DIALOGUPDATELAYEREXPANDTOP",&expandTop); toolTip("Expand the layer by this pixel count on the top");
     ImGui::Text("Expand right"); ImGui::SameLine(); ImGui::InputInt("##DIALOGUPDATELAYEREXPANDRIGHT",&expandRight); toolTip("Expand the layer by this pixel count on the right");
+    ImGui::Text("Expand bottom"); ImGui::SameLine(); ImGui::InputInt("##DIALOGUPDATELAYEREXPANDBOTTOM",&expandBottom); toolTip("Expand the layer by this pixel count on the bottom");
     ImGui::PopItemWidth();
     ImGui::Text("");
     if (ImGui::Button("Apply##DIALOGUPDATELAYERAPPLY")) {
