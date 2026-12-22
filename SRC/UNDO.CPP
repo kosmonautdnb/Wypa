@@ -96,7 +96,10 @@ public:
     if (a->type != b->type) return false;
     if (a->mode != b->mode) return false;
     if (memcmp(a->pixels,b->pixels,a->width*a->height*sizeof(unsigned int))!=0) return false;
-    if (memcmp(a->pixelStates,b->pixelStates,a->width*a->height*sizeof(unsigned char))!=0) return false;
+    for (int i = 0; i < a->width * a->height; i++) {
+      unsigned char p = (unsigned char)((a->pixelStates[i] ^ b->pixelStates[i]) & (PIXELSTATE_SELECTED|PIXELSTATE_UPDATED|PIXELSTATE_OUTLINE|PIXELSTATE_GRID));
+      if (p != 0) return false;
+    }
     if (!a->colorTransform.isSame(&b->colorTransform)) return false; // be aware to add undoPoints "only at paint tool" use
     LayerAdditionalToolInfo ta = a->toolInfo;
     LayerAdditionalToolInfo tb = b->toolInfo;

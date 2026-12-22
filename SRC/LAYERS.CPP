@@ -147,8 +147,8 @@ float noise2d(unsigned int x, unsigned int y) {
 const char *layerModeNames[LAYERMODE_COUNT] = {"UNDEFINED","Alpha","Premul","Screen","Add","Sub","Mul","Mul2X","Max","Min","Color","Luma","SoftLight","HardLight","LinearLight","PinLight","Diff","Copy","Mask","Addsub","Overlay","Burn","ColBurn","ColDodge","Pigment","SqrAdd","Wand","Dissolve","Off","DarkerC","LighterC","Divide","Inverse","Thresh","Mul3X","Invsub"};
 const char *layerModeNamesFull[LAYERMODE_COUNT] = {"UNDEFINED","Alpha transparency","Premultiplied alpha","Like Photoshop Screen","Additive like Photoshop Linear dodge","Subtractive","Like Photoshop Multiplicative","Multiplicative*2","Like Photoshop Lighten","Like Photoshop Darken","Color hue","Luminance","Like Photoshop Soft light","Like Photoshop Hard light","Like Photoshop Linear light","Like Photoshop Pin light","Difference","Copy","Modify above layers opacity","Above 128 add. below sub","Like Photoshop Overlay","Like Photoshop Linear burn", "Like Photoshop Color burn", "Like Photoshop Color dodge","Pigments are used with brushes/pens for the layers above","Quadratic addition and square root","Wand selections solely on this layer","Random pixels by alpha","More luminance blends down layers below","Darker color","Lighter color","Divide by color","Negative color","Thresholding","Multiplicative*3","Subtract inverted"};
 const char *layerTypeNames[LAYERTYPE_COUNT] = {"Basic","Text","Adjustment","Tilemap"};
-const char *interpolationNames[INTERPOLATION_COUNT] = {"Pixelated","Averaging","Linear","Quadratic","Cubic","Lanczos2","Lanczos3","XAveraging"};
-const char *interpolationDescs[INTERPOLATION_COUNT] = {"Nearest neighboring pixel","For minifying images","Smooth but flat","Not so flat and doesn't keep values","May have halos","May have halos","May wear out the image","For XBR minifying(very slow)"};
+const char *interpolationNames[INTERPOLATION_COUNT] = {"Pixelated","Averaging","Linear","Quadratic","Cubic","Lanczos2","Lanczos3","XAveraging","Hexagon"};
+const char *interpolationDescs[INTERPOLATION_COUNT] = {"Nearest neighboring pixel","For minifying images","Smooth but flat","Not so flat and doesn't keep values","May have halos","May have halos","May wear out the image","For XBR minifying(very slow)","For upscales"};
 
 void LayerState::clear() {
   active = false;
@@ -732,7 +732,7 @@ bool ColorTransform::isSame(ColorTransform *b) {
   COLORTRANSFORMSAME_(useThreshold)
   COLORTRANSFORMSAME_(useLut)
   COLORTRANSFORMSAME_(useTransparentColor)
-  if (memcmp(&colorMatrix,&b->colorMatrix,sizeof(colorMatrix))!=0) return false;
+  if (memcmp(colorMatrix,b->colorMatrix,sizeof(colorMatrix))!=0) return false;
   COLORTRANSFORMSAME_(hue)
   COLORTRANSFORMSAME_(saturation)
   COLORTRANSFORMSAME_(lightness)
@@ -1710,6 +1710,86 @@ static __inline void lookupQuadratic(unsigned int *colors, int width, int height
   }
 }
 
+__inline unsigned int hexagon(unsigned int p00, unsigned int p10, unsigned int p01, unsigned int p11, double xf, double yf) {
+
+  // advanced hexagon part (not by Mr.Pet)
+  int l00 = (int)((p00 & 255) + ((p00>>8) & 255) + ((p00>>16) & 255));
+  int l01 = (int)((p01 & 255) + ((p01>>8) & 255) + ((p01>>16) & 255));
+  int l11 = (int)((p11 & 255) + ((p11>>8) & 255) + ((p11>>16) & 255));
+  int l10 = (int)((p10 & 255) + ((p10>>8) & 255) + ((p10>>16) & 255));
+  int diag1 = abs(l01-l10); int diag2 = abs(l11-l00);
+  bool on = diag1 < diag2;
+
+  double r=0,g=0,b=0,a=0;
+  if (on) {
+    if (1.0-xf < yf) {
+      const double xf2 = 1.0-xf;
+      const double yf2 = 1.0-yf;
+      const double xyf = yf - xf2;
+      r = (double)(p01 & 0xff) * xf2; p01 >>= 8;
+      g = (double)(p01 & 0xff) * xf2; p01 >>= 8;
+      b = (double)(p01 & 0xff) * xf2; p01 >>= 8;
+      a = (double)(p01 & 0xff) * xf2;
+      r += (double)(p11 & 0xff) * xyf; p11 >>= 8;
+      g += (double)(p11 & 0xff) * xyf; p11 >>= 8;
+      b += (double)(p11 & 0xff) * xyf; p11 >>= 8;
+      a += (double)(p11 & 0xff) * xyf;
+      r += (double)(p10 & 0xff) * yf2; p10 >>= 8;
+      g += (double)(p10 & 0xff) * yf2; p10 >>= 8;
+      b += (double)(p10 & 0xff) * yf2; p10 >>= 8;
+      a += (double)(p10 & 0xff) * yf2;
+    } else {
+      const double xyf = (1.0-xf) - yf;
+      r = (double)(p01 & 0xff) * yf; p01 >>= 8;
+      g = (double)(p01 & 0xff) * yf; p01 >>= 8;
+      b = (double)(p01 & 0xff) * yf; p01 >>= 8;
+      a = (double)(p01 & 0xff) * yf;
+      r += (double)(p00 & 0xff) * xyf; p00 >>= 8;
+      g += (double)(p00 & 0xff) * xyf; p00 >>= 8;
+      b += (double)(p00 & 0xff) * xyf; p00 >>= 8;
+      a += (double)(p00 & 0xff) * xyf;
+      r += (double)(p10 & 0xff) * xf; p10 >>= 8;
+      g += (double)(p10 & 0xff) * xf; p10 >>= 8;
+      b += (double)(p10 & 0xff) * xf; p10 >>= 8;
+      a += (double)(p10 & 0xff) * xf;
+    }
+  } else {
+    if (xf < yf) {
+      const double xyf = yf - xf;
+      const double yf2 = 1.0-yf;
+      r = (double)(p00 & 0xff) * yf2; p00 >>= 8;
+      g = (double)(p00 & 0xff) * yf2; p00 >>= 8;
+      b = (double)(p00 & 0xff) * yf2; p00 >>= 8;
+      a = (double)(p00 & 0xff) * yf2;
+      r += (double)(p01 & 0xff) * xyf; p01 >>= 8;
+      g += (double)(p01 & 0xff) * xyf; p01 >>= 8;
+      b += (double)(p01 & 0xff) * xyf; p01 >>= 8;
+      a += (double)(p01 & 0xff) * xyf;
+      r += (double)(p11 & 0xff) * xf; p11 >>= 8;
+      g += (double)(p11 & 0xff) * xf; p11 >>= 8;
+      b += (double)(p11 & 0xff) * xf; p11 >>= 8;
+      a += (double)(p11 & 0xff) * xf;
+    } else {
+      const double xyf = xf - yf;
+      const double xf2 = 1.0 - xf;
+      r = (double)(p00 & 0xff) * xf2; p00 >>= 8;
+      g = (double)(p00 & 0xff) * xf2; p00 >>= 8;
+      b = (double)(p00 & 0xff) * xf2; p00 >>= 8;
+      a = (double)(p00 & 0xff) * xf2;
+      r += (double)(p10 & 0xff) * xyf; p10 >>= 8;
+      g += (double)(p10 & 0xff) * xyf; p10 >>= 8;
+      b += (double)(p10 & 0xff) * xyf; p10 >>= 8;
+      a += (double)(p10 & 0xff) * xyf;
+      r += (double)(p11 & 0xff) * yf; p11 >>= 8;
+      g += (double)(p11 & 0xff) * yf; p11 >>= 8;
+      b += (double)(p11 & 0xff) * yf; p11 >>= 8;
+      a += (double)(p11 & 0xff) * yf;
+    }
+  }
+  int ri = (int)(r); int gi = (int)(g); int bi = (int)(b); int ai = (int)(a);
+  return ri|(gi<<8)|(bi<<16)|(ai<<24);
+}
+
 void Layer::bakeLayer(int interpolation) {
   if (locked(this,LOCK_ANY)) return;
   if (locked(this,LOCK_SIZECHANGE)) return;
@@ -1897,6 +1977,30 @@ void Layer::bakeLayer(int interpolation) {
           if (a < 0) a = 0;
           if ((unsigned int)lx<(unsigned int)ow && (unsigned int)ly<(unsigned int)oh) pixelStates[(x-x0)+(y-y0)*this->width] = beforeS[lx+ly*ow];
           pixels[(x-x0)+(y-y0)*this->width] = (r)|(g<<8)|(b<<16)|(a<<24);
+        } break;
+        case INTERPOLATION_HEXAGON: {
+            lx3 -= 0.5;
+            ly3 -= 0.5;
+            int lx = (int)floor(lx3);
+            int ly = (int)floor(ly3);
+            int lx2 = lx + 1;
+            int ly2 = ly + 1;
+            if (lx < 0) lx = 0;
+            if (ly < 0) ly = 0;
+            if (lx >= ow) continue;
+            if (ly >= oh) continue;
+            if (lx2 >= ow-1) lx2 = ow - 1;
+            if (ly2 >= oh-1) ly2 = oh - 1;
+            if (lx2 < 0) continue;
+            if (ly2 < 0) continue;
+            double fx = lx3-floor(lx3);
+            double fy = ly3-floor(ly3);
+            unsigned int p00 = beforeP[lx+ly*ow];
+            unsigned int p10 = beforeP[lx2+ly*ow];
+            unsigned int p01 = beforeP[lx+ly2*ow];
+            unsigned int p11 = beforeP[lx2+ly2*ow];
+            if ((unsigned int)lx<(unsigned int)ow && (unsigned int)ly<(unsigned int)oh) pixelStates[(x-x0)+(y-y0)*this->width] = beforeS[lx+ly*ow];
+            pixels[(x-x0)+(y-y0)*this->width] = hexagon(p00,p10,p01,p11,fx,fy);
         }
       }
     }
@@ -4060,7 +4164,7 @@ void updateCanvasPaintFlagByOverlay(Canvas *canvas, Overlay *overlay, Layer *sou
 }
 
 void expandToBorder(Canvas *canvas, double *x0, double *y0, double *x1, double *y1) {
-  double nx,ny,l; bool flipped = false;
+  double nx,ny; bool flipped = false;
   double boxX0 = 0; double boxY0 = 0; double boxX1 = canvas->width; double boxY1 = canvas->height;
   if (*x0 > *x1) {double t; t = *x0; *x0 = *x1; *x1 = t; t = *y0; *y0 = *y1; *y1 = t; flipped = !flipped;}
   nx = *x1 - *x0; ny = *y1 - *y0;
@@ -5309,7 +5413,13 @@ void Canvas::copy() {
     }
     sprintf(copyLayer->name,"paste");
   } else {
-    copyLayer = getSelectionAsLayer(true,false,false);
+    int count = 0;
+    for (int i = 0; i < (int)layers.size(); i++) if (layers[i]->state.selected || layers[i]->state.active) {count++; l = layers[i];}
+    if (count == 1 && (!l->hasSelection())) {
+      copyLayer = l->clone(); reverseLastLayerIdCountUp();
+    } else {
+      copyLayer = getSelectionAsLayer(true,false,false);
+    }
   }
   selectionBlink++;
 }
