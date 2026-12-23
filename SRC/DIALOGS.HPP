@@ -158,6 +158,7 @@ void dialogFlatNoise(bool openIt);
 void dialogNonMaximumSupressionPoints(bool openIt);
 void dialogEditTextFile(bool openIt);
 void dialogSettings(bool openIt);
+void dialogTemperature(bool openIt);
 
 void dialogOverwrite(bool openIt);
 void dialogCreateFolder(bool openIt);

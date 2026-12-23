@@ -238,6 +238,7 @@ void dialogs() {
   dialogNonMaximumSupressionPoints(false);
   dialogEditTextFile(false);
   dialogSettings(false);
+  dialogTemperature(false);
 }
 
 void drawDialogs() {
@@ -1956,6 +1957,49 @@ void dialogSettings(bool openIt) {
   if (ImGui::Button("Close##DIALOGSETTINGSCLOSE")) {
     ImGui::CloseCurrentPopup();
     reGenColorWheel();
+    shouldUpdateAll = true;
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
+void dialogTemperature(bool openIt) {
+  static Layer *clone = NULL;
+  static double initialKelvin = 0;
+  static float newKelvin = 0;
+  static bool update = false;
+  Layer *l = currentCanvas->getActiveLayer();
+  if (openIt) {
+    beforeUndoPoint();
+    if (clone != NULL) {delete clone; clone = NULL;}
+    clone = l->clone();
+    initialKelvin = getColorTemperature(l);
+    newKelvin = initialKelvin;
+    update = false;
+  }
+  DIALOGSTART("Color temperature [incomplete]")
+  ImGui::PushItemWidth(7*10);
+  ImGui::Text("Temperature"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGTEMPERATURENEWK",&newKelvin,0,0,2); if (newKelvin < 1500) newKelvin = 1500; if (newKelvin > 15000) newKelvin = 15000;
+  ImGui::PopItemWidth();
+  ImGui::SameLine(); if (roundButton("Preview##DIALOGTEMPERATUREPREVIEW",true)) update = true;
+  bool apply = false; if (ImGui::Button("Apply##DIALOGTEMPERATUREAPPLY")) {update=true; apply=true;}
+  if (update) {
+    update = false;
+    filterSetColorTemperature(l, clone, newKelvin - initialKelvin);
+    newKelvin = (float)getColorTemperature(l);
+    shouldUpdateAll = true;
+  }
+  if (apply) {
+    if (clone != NULL) {delete clone; clone = NULL;}
+    ImGui::CloseCurrentPopup();
+    shouldUpdateAll = true;
+    updatedPixels(l);
+    afterUndoPoint();
+  } else toolTip("Do the temperature change");
+  ImGui::SameLine();
+  if (ImGui::Button("Close##DIALOGTEMPERATURECLOSE")) {
+    if ((!locked(l,LOCK_ANY)) && clone->width==l->width&&clone->height==l->height) memcpy(l->pixels,clone->pixels,l->width*l->height*sizeof(unsigned int));
+    if (clone != NULL) {delete clone; clone = NULL;}
+    ImGui::CloseCurrentPopup();
     shouldUpdateAll = true;
   } else toolTip("Just close this view");
   DIALOGEND()

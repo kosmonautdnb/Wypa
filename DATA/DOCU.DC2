@@ -364,6 +364,11 @@
       "the \"Gray World\" algorithm is one of the most basic" _N_
       "white balance algorithms and may stress the wrong colors." _N_
     "}" _N_
+    "Color temperature{" _N_
+      "This !!tries!! to do a color temperature adjustment." _N_
+      "However it may affect too few pixels and may color" _N_
+      "them in not desired ways." _N_
+    "}" _N_
     "Turn white to alpha{" _N_
       "Makes the whole layer(s) as to be the same when a" _N_
       "completely white layer is transparently shining through." _N_
@@ -819,6 +824,7 @@
     "}" _N_
     "Show rulers{" _N_
       "Displays some pixel position displaying rulers on the top and left." _N_
+      "Works only with 0 degree rotation of the canvas." _N_
     "}" _N_
     "Show layer info{" _N_
       "Shows information about the current selected layer, e.g. width/height." _N_
