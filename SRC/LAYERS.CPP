@@ -5535,9 +5535,14 @@ int Canvas::getActiveLayerIndex() {
 }
 
 Layer *Canvas::getActiveLayer() {
+  static int lastOne = -1;
+  if ((unsigned int)lastOne<(unsigned int)layers.size()) {
+    if (layers[lastOne]->state.active) return layers[lastOne];
+  }
   Layer *ret = NULL;
   for (int i = 0; i < (int)layers.size(); i++) {
     if (layers[i]->state.active) {
+      lastOne = i;
       ret = layers[i];
       break;
     }
