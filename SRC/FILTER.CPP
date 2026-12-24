@@ -4792,66 +4792,68 @@ bool filterNonMaximumSupressionPoints(class Layer *layer, float intensity) {
   return true;
 }
 
+// -> part start: asked for help with this in the internet to iask.ai anf google
+// relatively sensitive formula, maybe exchange by different one later
 // some color temperature stuff
 // no good implementation for that, yet
-__inline double rgbTosrgb(double channel) {double k = channel/255.0; return k <= 0.04045 ? k/12.92 : pow((k+0.055)/1.055,2.4);}
-__inline double srgbTorgb(double channel) {double k = channel; return (k <= 0.0033108 ? k*12.92 : 1.055*pow(k,1.0/2.4)-0.055)*255.0;}
-__inline void rgbToXyz(double r, double g, double b, double &x, double &y, double &z) {x = 0.4124564*r+0.3575761*g+0.1804375*b; y = 0.2126729*r+0.7151522*g+0.0721750*b; z=0.0193339*r+0.1191920*g+0.9503041*b;}
-__inline void xyzToRgb(double x, double y, double z, double &r, double &g, double &b) {r = 3.2404542*x-1.5371385*y-0.4985314*z; g = -0.9692660*x+1.8760108*y+0.0415560*z; b=0.0556434*x-0.2040259*y+1.0572252*z;}
-__inline bool xyzChromaticityCoordinates(const double cx, const double cy, const double cz, double &x, double &y) {double k = cx+cy+cz; x = cx / (k != 0 ? k : 1); y = cy / (k != 0 ? k : 1); return k != 0;}
-__inline void xyToXYZ(const double x, const double y, double &cx, double &cy, double &cz, const double iY) {cx=cy=cz=0; if (y != 0) {cy = iY; cx = x*cy/y; cz=(1.0-x-y)*cy/y;}}
-__inline double inverseChromaticitySlope(double x, double y) {x = x-0.332; y = 0.1858-y; return y != 0 ? x/y : 0;}
-__inline double kelvinFromInverseChromaticitySlope(double n) {return n*n*n*449 + n*n*3525 + n*6823.3 + 5520.33;}
-
-void kelvinToXY(double kelvin, double &x, double &y) {
-  kelvin = kelvin > 25000.0 ? 25000.0 : kelvin;
-  kelvin = kelvin < 1000.0 ? 1000.0 : kelvin;
-  double iKelvin = 1.0 / kelvin; double iKelvin2 = iKelvin*iKelvin; double iKelvin3 = iKelvin2*iKelvin;
-  if (kelvin <= 4000) 
-    x = -0.2661239 * pow(10,9) * iKelvin3 - 0.2343589 * pow(10,6) * iKelvin2 + 0.8776956 * pow(10,3) * iKelvin + 0.179910;
-  else
-    x = -3.0258469 * pow(10,9) * iKelvin3 + 2.1070379 * pow(10,6) * iKelvin2 + 0.2226347 * pow(10,3) * iKelvin + 0.240390;
-  double x2 = x <= 0 ? 0.00001 : x; // safety for WatcomC
-  if (kelvin <= 2222)
-    y = -1.1063814 * pow(x2,3) - 1.34811020 * pow(x2,2) + 2.18555832 * x2 - 0.20219683;
-  else {
-    if (kelvin <= 4000)
-      y = -0.9549476 * pow(x2,3) - 1.37418593 * pow(x2,2) + 2.09137015 * x2 - 0.16748867;
+  __inline double rgbTosrgb(double channel) {double k = channel/255.0; return k <= 0.04045 ? k/12.92 : pow((k+0.055)/1.055,2.4);}
+  __inline double srgbTorgb(double channel) {double k = channel; return (k <= 0.0033108 ? k*12.92 : 1.055*pow(k,1.0/2.4)-0.055)*255.0;}
+  __inline void rgbToXyz(double r, double g, double b, double &x, double &y, double &z) {x = 0.4124564*r+0.3575761*g+0.1804375*b; y = 0.2126729*r+0.7151522*g+0.0721750*b; z=0.0193339*r+0.1191920*g+0.9503041*b;}
+  __inline void xyzToRgb(double x, double y, double z, double &r, double &g, double &b) {r = 3.2404542*x-1.5371385*y-0.4985314*z; g = -0.9692660*x+1.8760108*y+0.0415560*z; b=0.0556434*x-0.2040259*y+1.0572252*z;}
+  __inline bool xyzChromaticityCoordinates(const double cx, const double cy, const double cz, double &x, double &y) {double k = cx+cy+cz; x = cx / (k != 0 ? k : 1); y = cy / (k != 0 ? k : 1); return k != 0;}
+  __inline void xyToXYZ(const double x, const double y, double &cx, double &cy, double &cz, const double iY) {cx=cy=cz=0; if (y != 0) {cy = iY; cx = x*cy/y; cz=(1.0-x-y)*cy/y;}}
+  __inline double inverseChromaticitySlope(double x, double y) {x = x-0.332; y = 0.1858-y; return y != 0 ? x/y : 0;}
+  __inline double kelvinFromInverseChromaticitySlope(double n) {return n*n*n*449 + n*n*3525 + n*6823.3 + 5520.33;}
+  
+  void kelvinToXY(double kelvin, double &x, double &y) {
+    kelvin = kelvin > 25000.0 ? 25000.0 : kelvin;
+    kelvin = kelvin < 1000.0 ? 1000.0 : kelvin;
+    double iKelvin = 1.0 / kelvin; double iKelvin2 = iKelvin*iKelvin; double iKelvin3 = iKelvin2*iKelvin;
+    if (kelvin <= 4000) 
+      x = -0.2661239 * pow(10,9) * iKelvin3 - 0.2343589 * pow(10,6) * iKelvin2 + 0.8776956 * pow(10,3) * iKelvin + 0.179910;
     else
-      y = 3.0817580 * pow(x2,3) - 5.87338670 * pow(x2,2) + 3.75112997 * x2 - 0.37001483;
+      x = -3.0258469 * pow(10,9) * iKelvin3 + 2.1070379 * pow(10,6) * iKelvin2 + 0.2226347 * pow(10,3) * iKelvin + 0.240390;
+    double x2 = x <= 0 ? 0.00001 : x; // safety for WatcomC
+    if (kelvin <= 2222)
+      y = -1.1063814 * pow(x2,3) - 1.34811020 * pow(x2,2) + 2.18555832 * x2 - 0.20219683;
+    else {
+      if (kelvin <= 4000)
+        y = -0.9549476 * pow(x2,3) - 1.37418593 * pow(x2,2) + 2.09137015 * x2 - 0.16748867;
+      else
+        y = 3.0817580 * pow(x2,3) - 5.87338670 * pow(x2,2) + 3.75112997 * x2 - 0.37001483;
+    }
   }
-}
-
-// RGB 255,138,18 = 1970K check
-// RGB 255,169,87 = 2622K check
-// relatively sensitive formula, maybe exchange by different one later
-double rgbToKelvin(double r, double g, double b) {
-  if (r < 15 && g < 15 && b < 15) return -1;
-  if (g < r && g < b) return -1;
-  r = rgbTosrgb(r); g = rgbTosrgb(g); b = rgbTosrgb(b);
-  double x=0,y=0,z=0; rgbToXyz(r,g,b,x,y,z);
-  if (y < 0.005) return -1;
-  if (!xyzChromaticityCoordinates(x,y,z,x,y)) return -1;
-  if (x < 0.25 || x > 0.58) return -1; // not sure about this
-  double ylocus = -3.0*x*x+2.87*x-0.275; double dy = fabs(y - ylocus); if (dy > 0.05) return -1; // not sure about this
-  double inv = inverseChromaticitySlope(x,y);
-  double kelvin = kelvinFromInverseChromaticitySlope(inv);
-  if (kelvin < 1500 || kelvin > 15000) return -1;
-  return kelvin;
-}
-
-void adjustKelvinRGB(double &r, double &g, double &b, double kelvinDelta) {
-  if (kelvinDelta == 0) return;
-  double kelvinInitial = rgbToKelvin(r,g,b); if (kelvinInitial < 0) return;
-  double newKelvin = kelvinInitial + kelvinDelta;
-  double kx=0,ky=0; kelvinToXY(newKelvin,kx,ky);
-  double r2=0, g2=0, b2=0; r2 = rgbTosrgb(r); g2 = rgbTosrgb(g); b2 = rgbTosrgb(b);
-  double x=0,y=0,z=0; rgbToXyz(r2,g2,b2,x,y,z);
-  xyToXYZ(kx,ky,x,y,z,y);
-  xyzToRgb(x,y,z,r2,g2,b2);
-  r2 = srgbTorgb(r2); g2 = srgbTorgb(g2); b2 = srgbTorgb(b2);
-  r = r2; g = g2; b = b2;
-}
+  
+  // RGB 255,138,18 = 1970K check
+  // RGB 255,169,87 = 2622K check
+  double rgbToKelvin(double r, double g, double b) {
+    if (r < 15 && g < 15 && b < 15) return -1;
+    if (g < r && g < b) return -1;
+    r = rgbTosrgb(r); g = rgbTosrgb(g); b = rgbTosrgb(b);
+    double x=0,y=0,z=0; rgbToXyz(r,g,b,x,y,z);
+    if (y < 0.005) return -1;
+    if (!xyzChromaticityCoordinates(x,y,z,x,y)) return -1;
+    if (x < 0.25 || x > 0.58) return -1; // not sure about this
+    double ylocus = -3.0*x*x+2.87*x-0.275; double dy = fabs(y - ylocus); if (dy > 0.05) return -1; // not sure about this
+    double inv = inverseChromaticitySlope(x,y);
+    double kelvin = kelvinFromInverseChromaticitySlope(inv);
+    if (kelvin < 1500 || kelvin > 15000) return -1;
+    return kelvin;
+  }
+  
+  void adjustKelvinRGB(double &r, double &g, double &b, double kelvinDelta) {
+    if (kelvinDelta == 0) return;
+    double kelvinInitial = rgbToKelvin(r,g,b); if (kelvinInitial < 0) return;
+    double newKelvin = kelvinInitial + kelvinDelta;
+    double kx=0,ky=0; kelvinToXY(newKelvin,kx,ky);
+    double r2=0, g2=0, b2=0; r2 = rgbTosrgb(r); g2 = rgbTosrgb(g); b2 = rgbTosrgb(b);
+    double x=0,y=0,z=0; rgbToXyz(r2,g2,b2,x,y,z);
+    xyToXYZ(kx,ky,x,y,z,y);
+    xyzToRgb(x,y,z,r2,g2,b2);
+    r2 = srgbTorgb(r2); g2 = srgbTorgb(g2); b2 = srgbTorgb(b2);
+    r = r2; g = g2; b = b2;
+  }
+// -> part end: asked for help with this in the internet to iask.ai and google
 
 double getColorTemperature(Layer *l) {
   if (l == NULL) return 0;
