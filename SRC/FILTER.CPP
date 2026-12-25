@@ -4923,7 +4923,11 @@ bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intens
   bool hasSelection = dest->hasSelection();
   int paletteSize = (int)palette.size();
   int s = source->width * source->height; int portionSize = s / 16; if (portionSize==0) portionSize=1;
-  const double isqrt3 = 1.0/sqrt(3.0);
+  float lumas[3];
+  lumas[0] = luminanceValues[0];
+  lumas[1] = luminanceValues[1];
+  lumas[2] = luminanceValues[2];
+  const double isqrt3 = 1.0/sqrt(lumas[0]*lumas[0]+lumas[1]*lumas[1]+lumas[2]*lumas[2]);
   for (int i = 0; i < s; i++) {
     if ((i % portionSize)==0) UPDATESTATUSBARWITHBREAK(memcpy(dest->pixels,source->pixels,dest->width*dest->height*sizeof(unsigned int)));
     if ((!hasSelection)||(dest->pixelStates[i] & PIXELSTATE_SELECTED)) {
@@ -4945,6 +4949,7 @@ bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intens
       double rw = 0, gw = 0, bw = 0, ww = 0;
       for (int j = 0; j < paletteSize; j++) {
         ImVec4 a = palette[j]; double rd = (double)a.x-r; double gd = (double)a.y-g; double bd = (double)a.z-b;
+        rd *= lumas[0]; gd *= lumas[1]; bd *= lumas[2];
         double w = 1-sqrt(rd*rd+gd*gd+bd*bd)*isqrt3; if (w < 0) w = 0;
         w = pow(w,intensity);
         rw += (double)a.x * w;
