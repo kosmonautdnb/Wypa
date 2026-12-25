@@ -2012,6 +2012,7 @@ void dialogPaletteTransfer(bool openIt) {
   static Layer *clone = NULL;
   static float intensity = 3;
   static bool update = false;
+  static bool keepLuma = true;
   Layer *l = currentCanvas->getActiveLayer();
   if (openIt) {
     beforeUndoPoint();
@@ -2021,13 +2022,14 @@ void dialogPaletteTransfer(bool openIt) {
   }
   DIALOGSTART("Palette transfer")
   ImGui::PushItemWidth(7*10);
+  ImGui::Text("Keep luminances"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGPALETTETRANSFERKEEPLUMA", &keepLuma);
   ImGui::Text("Intensity"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGPALETTETRANSFERINTENSITY",&intensity,0,0,2); if (intensity < 0.01f) intensity = 0.01f; if (intensity > 100.f) intensity = 100.f;
   ImGui::PopItemWidth();
   ImGui::SameLine(); if (roundButton("Preview##DIALOGPALETTETRANSFERPREVIEW",true)) update = true;
   bool apply = false; if (ImGui::Button("Apply##DIALOGPALETTETRANSFERAPPLY")) {update=true; apply=true;}
   if (update) {
     update = false;
-    filterPaletteTransfer(l, clone, intensity);
+    filterPaletteTransfer(l, clone, intensity, keepLuma);
     shouldUpdateAll = true;
   }
   if (apply) {

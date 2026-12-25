@@ -4916,7 +4916,7 @@ bool filterSetColorTemperature(class Layer *dest, class Layer *source, double ke
   return true;
 }
 
-bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intensity) {
+bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intensity, bool keepLuma) {
   if (dest == NULL || source == NULL || dest->width != source->width || dest->height != source->height) return false;
   if (locked(dest,LOCK_ANY)) return false;
   initStatusBar();
@@ -4927,9 +4927,18 @@ bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intens
   lumas[0] = luminanceValues[0];
   lumas[1] = luminanceValues[1];
   lumas[2] = luminanceValues[2];
+  if (!keepLuma) {lumas[0] = 1.0; lumas[1] = 1.0; lumas[2] = 1.0;}
   const double isqrt3 = 1.0/sqrt(lumas[0]*lumas[0]+lumas[1]*lumas[1]+lumas[2]*lumas[2]);
+  //Array<double> weights; weights.resize(0x10001); int ws = weights.size()-1;
+  //for (int j = 0; j < (int)weights.size(); j++) {
+  //  double jf = (double)j / ws;
+  //  double w = 1.0-sqrt(jf)*isqrt3;
+  //  w = pow(w,intensity);
+  //  weights[j] = w;
+  //}
+
   for (int i = 0; i < s; i++) {
-    if ((i % portionSize)==0) UPDATESTATUSBARWITHBREAK(memcpy(dest->pixels,source->pixels,dest->width*dest->height*sizeof(unsigned int)));
+    if ((i!=0) && (i % portionSize)==0) UPDATESTATUSBARWITHBREAK(memcpy(dest->pixels,source->pixels,dest->width*dest->height*sizeof(unsigned int)));
     if ((!hasSelection)||(dest->pixelStates[i] & PIXELSTATE_SELECTED)) {
       unsigned int col = source->pixels[i];
       double r = (double)(col & 255);
@@ -4952,6 +4961,10 @@ bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intens
         rd *= lumas[0]; gd *= lumas[1]; bd *= lumas[2];
         double w = 1-sqrt(rd*rd+gd*gd+bd*bd)*isqrt3; if (w < 0) w = 0;
         w = pow(w,intensity);
+        //int k = (int)((rd*rd+gd*gd+bd*bd)*ws);
+        //if (k < 0) k = 0;
+        //if (k >= ws+1) k = ws; // +1
+        //double w = weights[k];
         rw += (double)a.x * w;
         gw += (double)a.y * w;
         bw += (double)a.z * w;
