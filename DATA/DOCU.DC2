@@ -1639,6 +1639,9 @@
     "to paint a picture with all the needed colors and to copy" _N_
     "it one by one (right click in picture + right click in palette)" _N_
     "to the palette." _N_
+    "" _N_
+    "You can move colors left/right by pressing cursor left/right" _N_
+    "if the mouse is already hovering a color." _N_
   "}" _N_
 "}" _N_
 "Layers{" _N_

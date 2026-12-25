@@ -630,6 +630,7 @@ void drawColorField() {
     int b = (sidebar_width-40-16) / (paletteColorsPerRow);
     b -= 1; // rounding
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,ImVec2(0,0));
+    bool enablePaletteKeys = false; int paletteHere = -1;
     for (int i = 0; i < (int)palette.size(); i++) {
       ImGui::PushID(combined(String("##DRAWCOLORFIELDPALETTEPALETTEBUTTON")+String::fromInt(i)).c_str());
       if ((i % paletteColorsPerRow) != 0) {
@@ -653,6 +654,7 @@ void drawColorField() {
           addUsedColor(foregroundColor);
         }
       } else toolTip("Color:%d",i);
+      if (ImGui::IsItemHovered()) enablePaletteKeys = true;
       if (getUIntColor(palette[i])==colorTraceBacks[1]) {
         ImVec2 p00 = ImGui::GetItemRectMin();
         ImVec2 p11 = ImGui::GetItemRectMax();
@@ -671,9 +673,16 @@ void drawColorField() {
         p11.x += 1;
         p11.y += 1;
         ImGui::GetWindowDrawList()->AddRect(p00,p11,0xff000000);
+        paletteHere = i;
       }
       ImGui::GetIO().MouseClicked[0] = a;
       ImGui::PopID();
+    }
+    if (enablePaletteKeys) {
+      if ((unsigned int)paletteHere<(unsigned int)palette.size()) {
+        if (currentKey == GL_VK_LEFT && paletteHere > 0) {ImVec4 t = palette[paletteHere-1]; palette[paletteHere-1] = palette[paletteHere]; palette[paletteHere] = t;}
+        if (currentKey == GL_VK_RIGHT && paletteHere < (int)palette.size()-1) {ImVec4 t = palette[paletteHere]; palette[paletteHere] = palette[paletteHere+1]; palette[paletteHere+1] = t;}
+      }
     }
     ImGui::PopStyleVar();
     ImGui::EndChild();
