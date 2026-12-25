@@ -1033,6 +1033,10 @@
       "Implementation of some pixelart scaling algorithms." _N_
       "You may need \"Fit canvas to layers\" after applying this filter." _N_
     "}" _N_
+    "Palette transfer{" _N_
+      "The currently set palette is used to recolor the selected layer." _N_
+      "You can specify an intensity by which the colors are mixed in." _N_
+    "}" _N_
     "Histogram matching (brightness){" _N_
       "You can take another pictures brightness profile and assign it" _N_
       "to the current active layer." _N_

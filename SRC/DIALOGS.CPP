@@ -239,6 +239,7 @@ void dialogs() {
   dialogEditTextFile(false);
   dialogSettings(false);
   dialogTemperature(false);
+  dialogPaletteTransfer(false);
 }
 
 void drawDialogs() {
@@ -1220,10 +1221,12 @@ void dialogDisplacementMap(bool openIt) {
     if (!ImGui::IsAnyItemActive()) {
       updateLayer = false;
       if ((unsigned int)layer < (unsigned int)currentCanvas->layers.size()) {
-        beforePaintOnAlpha(l);
-        filterDisplacementMap(l->pixels, clone->pixels, l->width, l->height, displacementX*scale, displacementY*scale, type, l->pixelStates, l->hasSelection(), currentCanvas->layers[layer]);
-        afterPaintOnAlpha(l);
-        repaintLayer(l,true);
+        if (!locked(l,LOCK_ANY)) {
+          beforePaintOnAlpha(l);
+          filterDisplacementMap(l->pixels, clone->pixels, l->width, l->height, displacementX*scale, displacementY*scale, type, l->pixelStates, l->hasSelection(), currentCanvas->layers[layer]);
+          afterPaintOnAlpha(l);
+          repaintLayer(l,true);
+        }
       }
     }
   }
@@ -1997,6 +2000,45 @@ void dialogTemperature(bool openIt) {
   } else toolTip("Do the temperature change");
   ImGui::SameLine();
   if (ImGui::Button("Close##DIALOGTEMPERATURECLOSE")) {
+    if ((!locked(l,LOCK_ANY)) && clone->width==l->width&&clone->height==l->height) memcpy(l->pixels,clone->pixels,l->width*l->height*sizeof(unsigned int));
+    if (clone != NULL) {delete clone; clone = NULL;}
+    ImGui::CloseCurrentPopup();
+    shouldUpdateAll = true;
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
+void dialogPaletteTransfer(bool openIt) {
+  static Layer *clone = NULL;
+  static float intensity = 3;
+  static bool update = false;
+  Layer *l = currentCanvas->getActiveLayer();
+  if (openIt) {
+    beforeUndoPoint();
+    if (clone != NULL) {delete clone; clone = NULL;}
+    clone = l->clone();
+    update = false;
+  }
+  DIALOGSTART("Palette transfer")
+  ImGui::PushItemWidth(7*10);
+  ImGui::Text("Intensity"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGPALETTETRANSFERINTENSITY",&intensity,0,0,2); if (intensity < 0.01f) intensity = 0.01f; if (intensity > 100.f) intensity = 100.f;
+  ImGui::PopItemWidth();
+  ImGui::SameLine(); if (roundButton("Preview##DIALOGPALETTETRANSFERPREVIEW",true)) update = true;
+  bool apply = false; if (ImGui::Button("Apply##DIALOGPALETTETRANSFERAPPLY")) {update=true; apply=true;}
+  if (update) {
+    update = false;
+    filterPaletteTransfer(l, clone, intensity);
+    shouldUpdateAll = true;
+  }
+  if (apply) {
+    if (clone != NULL) {delete clone; clone = NULL;}
+    ImGui::CloseCurrentPopup();
+    shouldUpdateAll = true;
+    updatedPixels(l);
+    afterUndoPoint();
+  } else toolTip("Do the palette transfer");
+  ImGui::SameLine();
+  if (ImGui::Button("Close##DIALOGPALETTETRANSFERCLOSE")) {
     if ((!locked(l,LOCK_ANY)) && clone->width==l->width&&clone->height==l->height) memcpy(l->pixels,clone->pixels,l->width*l->height*sizeof(unsigned int));
     if (clone != NULL) {delete clone; clone = NULL;}
     ImGui::CloseCurrentPopup();

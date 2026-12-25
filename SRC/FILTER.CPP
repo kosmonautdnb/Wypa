@@ -4882,6 +4882,7 @@ double getColorTemperature(Layer *l) {
 
 bool filterSetColorTemperature(class Layer *dest, class Layer *source, double kelvinDelta) {
   if (dest == NULL || source == NULL || dest->width != source->width || dest->height != source->height) return false;
+  if (locked(dest,LOCK_ANY)) return false;
   bool hasSelection = dest->hasSelection();
   for (int i = 0; i < dest->width * dest->height; i++) {
     if ((!hasSelection)||(dest->pixelStates[i] & PIXELSTATE_SELECTED)) {
@@ -4898,6 +4899,67 @@ bool filterSetColorTemperature(class Layer *dest, class Layer *source, double ke
         }
       }
       adjustKelvinRGB(r,g,b,kelvinDelta);
+      if (dest->mode == LAYERMODE_PREMULTIPLIEDALPHA) {
+        r = r * a / 255.0;
+        g = g * a / 255.0;
+        b = b * a / 255.0;
+      }
+      int ri = (int)(r); if (ri < 0) ri = 0;
+      int gi = (int)(g); if (gi < 0) gi = 0;
+      int bi = (int)(b); if (bi < 0) bi = 0;
+      if (ri > 255) ri = 255;
+      if (gi > 255) gi = 255;
+      if (bi > 255) bi = 255;
+      dest->pixels[i] = ri | (gi << 8) | (bi << 16) | (source->pixels[i] & 0xff000000);
+    }
+  }
+  return true;
+}
+
+bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intensity) {
+  if (dest == NULL || source == NULL || dest->width != source->width || dest->height != source->height) return false;
+  if (locked(dest,LOCK_ANY)) return false;
+  initStatusBar();
+  bool hasSelection = dest->hasSelection();
+  int paletteSize = (int)palette.size();
+  int s = source->width * source->height; int portionSize = s / 16; if (portionSize==0) portionSize=1;
+  const double isqrt3 = 1.0/sqrt(3.0);
+  for (int i = 0; i < s; i++) {
+    if ((i % portionSize)==0) UPDATESTATUSBARWITHBREAK(memcpy(dest->pixels,source->pixels,dest->width*dest->height*sizeof(unsigned int)));
+    if ((!hasSelection)||(dest->pixelStates[i] & PIXELSTATE_SELECTED)) {
+      unsigned int col = source->pixels[i];
+      double r = (double)(col & 255);
+      double g = (double)((col>>8) & 255);
+      double b = (double)((col>>16) & 255);
+      double a = (double)((col>>24) & 255);
+      if (source->mode == LAYERMODE_PREMULTIPLIEDALPHA) {
+        if (a != 0) {
+          r = r * 255.0 / a; if (r > 255.0) r = 255.0;
+          g = g * 255.0 / a; if (g > 255.0) g = 255.0;
+          b = b * 255.0 / a; if (b > 255.0) b = 255.0;
+        }
+      }
+      r /= 255.0;
+      g /= 255.0;
+      b /= 255.0;
+      double rw = 0, gw = 0, bw = 0, ww = 0;
+      for (int j = 0; j < paletteSize; j++) {
+        ImVec4 a = palette[j]; double rd = (double)a.x-r; double gd = (double)a.y-g; double bd = (double)a.z-b;
+        double w = 1-sqrt(rd*rd+gd*gd+bd*bd)*isqrt3; if (w < 0) w = 0;
+        w = pow(w,intensity);
+        rw += (double)a.x * w;
+        gw += (double)a.y * w;
+        bw += (double)a.z * w;
+        ww += w;
+      }
+      if (ww != 0) {
+        rw /= ww;
+        gw /= ww;
+        bw /= ww;
+      }
+      r = rw * 255.0;
+      g = gw * 255.0;
+      b = bw * 255.0;
       if (dest->mode == LAYERMODE_PREMULTIPLIEDALPHA) {
         r = r * a / 255.0;
         g = g * a / 255.0;

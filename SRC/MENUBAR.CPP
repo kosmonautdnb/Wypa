@@ -592,6 +592,8 @@ void drawMenuBar() {
         }
         ImGui::Separator();
         if (ImGui::BeginMenu("Color transfer")) {
+          if (ImGui::MenuItem("Palette transfer",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogPaletteTransfer(true);}
+          ImGui::Separator();
           if (ImGui::MenuItem("Histogram matching (brightness)",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogLoadSave(true,DIALOG_HISTOGRAMMATCH);}
           if (ImGui::MenuItem("Histogram light (colored)",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogLoadSave(true,DIALOG_HISTOGRAMMATCHINGCOLORED);}
           if (ImGui::MenuItem("Color transfer (monochrome)",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogLoadSave(true,DIALOG_COLORTRANSFER);}
