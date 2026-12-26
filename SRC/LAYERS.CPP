@@ -4939,17 +4939,14 @@ bool Canvas::hasSelection() {
   return false;
 }
 
-void Canvas::copyActiveSelectionToLayer(int layerIndexSource,int layerIndexDest) {
-  if ((unsigned int)layerIndexSource>=layers.size()) return;
-  if ((unsigned int)layerIndexDest>=layers.size()) return;
-  Layer *s = layers[layerIndexSource];
-  Layer *d = layers[layerIndexDest];
+void transferSelection(Layer *dest, Layer *source, bool add) {
+  Layer *s = source; Layer *d = dest;
   if (locked(d,LOCK_SELECTION)) return;
   Matrix m = s->transform.transformation * inverse2(d->transform.transformation);
   for (int y = 0; y < d->height; y++) {
     for (int x = 0; x < d->width; x++) {
       unsigned int ps = d->pixelStates[x+y*d->width];
-      ps &= ~PIXELSTATE_SELECTED;
+      if (!add) ps &= ~PIXELSTATE_SELECTED;
       double lx = x * m.m[4*0+0] + y * m.m[4*1+0] + m.m[4*3+0];
       double ly = x * m.m[4*0+1] + y * m.m[4*1+1] + m.m[4*3+1];
       int lx2 = (int)lx;
@@ -4962,6 +4959,12 @@ void Canvas::copyActiveSelectionToLayer(int layerIndexSource,int layerIndexDest)
       d->pixelStates[x+y*d->width] = (unsigned char)ps;
     }
   }
+}
+
+void Canvas::copyActiveSelectionToLayer(int layerIndexSource,int layerIndexDest) {
+  if ((unsigned int)layerIndexSource>=layers.size()) return;
+  if ((unsigned int)layerIndexDest>=layers.size()) return;
+  Layer *s = layers[layerIndexSource]; Layer *d = layers[layerIndexDest]; transferSelection(d,s,false);
   updatedPixelStates(d);
   shouldUpdateAll = true;
 }
@@ -5415,10 +5418,23 @@ void Canvas::copy() {
   } else {
     int count = 0;
     for (int i = 0; i < (int)layers.size(); i++) if (layers[i]->state.selected || layers[i]->state.active) {count++; l = layers[i];}
-    if (count == 1 && (!l->hasSelection())) {
+    if (count == 1) {
       copyLayer = l->clone(); reverseLastLayerIdCountUp();
+      if (l->hasSelection()) {
+        for (int i = 0; i < copyLayer->width*copyLayer->height; i++) {
+          if ((l->pixelStates[i] & PIXELSTATE_SELECTED) == 0) {
+            copyLayer->pixels[i] = 0x00000000;
+          }
+        }
+        copyLayer->cropByAlpha(1);
+      }
     } else {
       copyLayer = getSelectionAsLayer(true,false,false);
+      if (showOnlyActiveLayersSelection && getActiveLayer() != NULL && getActiveLayer()->hasSelection()) {
+        l = getActiveLayer(); transferSelection(copyLayer, l, false);
+        for (int j = 0; j < copyLayer->width*copyLayer->height; j++) if ((copyLayer->pixelStates[j] & PIXELSTATE_SELECTED) == 0) copyLayer->pixels[j] = 0x00000000;
+        copyLayer->cropByAlpha(1);
+      }
     }
   }
   selectionBlink++;
