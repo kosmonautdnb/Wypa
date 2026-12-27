@@ -5407,19 +5407,19 @@ void Canvas::insertLayerLikeThisLayer() {
 
 void Canvas::copy() {
   if (copyLayer != NULL) {delete copyLayer; copyLayer = NULL;}
-  Layer *l = getActiveLayer();
-  if (l != NULL && l->type == LAYERTYPE_TILEMAP) {
-    copyLayer = l->clone();
-    bool hasSelection = l->hasSelection();
-    for (int i = 0; i < copyLayer->width*copyLayer->height; i++) {
-      if (hasSelection && (l->pixelStates[i] & PIXELSTATE_SELECTED)==0) copyLayer->pixels[i] = NOTILEMAPPIXEL;
-    }
-    sprintf(copyLayer->name,"paste");
-  } else {
-    int count = 0;
-    for (int i = 0; i < (int)layers.size(); i++) if (layers[i]->state.selected || layers[i]->state.active) {count++; l = layers[i];}
-    if (count == 1) {
-      copyLayer = l->clone(); reverseLastLayerIdCountUp();
+  int count = 0; Layer *l = NULL;
+  for (int i = 0; i < (int)layers.size(); i++) if (layers[i]->state.selected || layers[i]->state.active) {count++; l = layers[i];}
+  if (l == NULL) return;
+  if (count == 1) {
+    if (l->type == LAYERTYPE_TILEMAP) {
+      copyLayer = l->clone();
+      bool hasSelection = l->hasSelection();
+      for (int i = 0; i < copyLayer->width*copyLayer->height; i++) {
+        if (hasSelection && (l->pixelStates[i] & PIXELSTATE_SELECTED)==0) copyLayer->pixels[i] = NOTILEMAPPIXEL;
+      }
+      sprintf(copyLayer->name,"paste");
+    } else {
+      copyLayer = l->clone();
       if (l->hasSelection()) {
         for (int i = 0; i < copyLayer->width*copyLayer->height; i++) {
           if ((l->pixelStates[i] & PIXELSTATE_SELECTED) == 0) {
@@ -5428,13 +5428,14 @@ void Canvas::copy() {
         }
         copyLayer->cropByAlpha(1);
       }
-    } else {
-      copyLayer = getSelectionAsLayer(true,false,false);
-      if (showOnlyActiveLayersSelection && getActiveLayer() != NULL && getActiveLayer()->hasSelection()) {
-        l = getActiveLayer(); transferSelection(copyLayer, l, false);
-        for (int j = 0; j < copyLayer->width*copyLayer->height; j++) if ((copyLayer->pixelStates[j] & PIXELSTATE_SELECTED) == 0) copyLayer->pixels[j] = 0x00000000;
-        copyLayer->cropByAlpha(1);
-      }
+      sprintf(copyLayer->name,"paste");
+    }
+  } else {
+    copyLayer = getSelectionAsLayer(true,false,false);
+    if (showOnlyActiveLayersSelection && getActiveLayer() != NULL && getActiveLayer()->hasSelection() && getActiveLayer()->type != LAYERTYPE_TILEMAP) {
+      l = getActiveLayer(); transferSelection(copyLayer, l, false);
+      for (int j = 0; j < copyLayer->width*copyLayer->height; j++) if ((copyLayer->pixelStates[j] & PIXELSTATE_SELECTED) == 0) copyLayer->pixels[j] = 0x00000000;
+      copyLayer->cropByAlpha(1);
     }
   }
   selectionBlink++;
