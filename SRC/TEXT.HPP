@@ -81,8 +81,8 @@ public:
   void getBounds(const String &text, float scaleX, float scaleY, int &x0, int &y0, int &x1, int &y1);
   bool hasGlyph(int uniCodeCodePoint);
 
-  GLuint createTexture(const unsigned short *text, int fontSize, float aspect, int &width, int &height, unsigned int col);
-  GLuint createTexture(const String &text, int fontSize, float aspect, int &width, int &height, unsigned int col);
+  GLuint createTexture(const unsigned short *text, int fontSize, float aspect, int &width, int &height, unsigned int col, bool single);
+  GLuint createTexture(const String &text, int fontSize, float aspect, int &width, int &height, unsigned int col, bool single);
 };
 #define S_FONT(__name__,__o__)\
   S_OBJECT_OPEN(__name__);\

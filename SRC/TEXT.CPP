@@ -139,7 +139,8 @@ bool FontSource::hasGlyph(int uniCodeCodePoint) {
   return glyph != 0;
 }
 
-GLuint FontSource::createTexture(const unsigned short *text, int fontSize, float aspect, int &width, int &height, unsigned int col) {
+GLuint FontSource::createTexture(const unsigned short *text, int fontSize, float aspect, int &width, int &height, unsigned int col, bool single) {
+  UNUSED(single);
   width = 0;
   height = 0;
 
@@ -203,9 +204,9 @@ GLuint FontSource::createTexture(const unsigned short *text, int fontSize, float
   return ret;
 }
 
-GLuint FontSource::createTexture(const String &text, int fontSize, float aspect, int &width, int &height, unsigned int col) {
+GLuint FontSource::createTexture(const String &text, int fontSize, float aspect, int &width, int &height, unsigned int col, bool single) {
   unsigned short *t = unicodeTextLine(text);
-  GLuint ret = createTexture(t,fontSize,aspect,width,height,col);
+  GLuint ret = createTexture(t,fontSize,aspect,width,height,col,single);
   delete[] t;
   return ret;
 }
