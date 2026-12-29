@@ -1032,14 +1032,14 @@ void dialogCheckerboard(bool openIt) {
 void drawGlyph(FontSource *fontSource, Array<unsigned int> &img,int w, int h, int glyph, int gx, int gy, int gw, int gh) {
   if (fontSource == NULL) return;
   unsigned short p[2]; p[0] = (unsigned short)glyph; p[1] = 0; int w2,h2;
-  GLuint texId = fontSource->createTexture(p, gh, 1, w2, h2, 0xff000000, true);
+
+  float ar = 1; int x0,y0,x1,y1; float scale = fontSource->getScaleForPixelHeight((float)gh); float scaleX = scale, scaleY = scale; if (ar != 0) scaleX /= ar; fontSource->getBounds(p,scaleX,scaleY,x0,y0,x1,y1);
+  w2 = x1 - x0; h2 = y1 - y0;
+
   double adjust = 1.0;
   if (w2 > gh) adjust = (double)gh/(w2+1);  
   if (h2 > gh) {double a = (double)gh/(h2+1); if (a < adjust) adjust = a;}
-  if (adjust < 1.0) {
-    glDeleteTextures(1,&texId);
-    texId = fontSource->createTexture(p, (int)(gh*adjust>1?gh*adjust:1), 1, w2, h2, 0xff000000, true);
-  }
+  GLuint texId = fontSource->createTexture(p, (int)(gh*adjust>1?gh*adjust:1), ar, w2, h2, 0xff000000, true);
 
   if (texId != 0) {
     for (int y = 0; y < gh; y++) {
