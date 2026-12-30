@@ -1071,6 +1071,7 @@ void dialogFontGlyphs(bool openIt, const char *fontFileName) {
   static int glyphTextureWidth = 0;
   static int glyphTextureHeight = 0;
   if (openIt) {
+    initStatusBar();
     if (fontSource != NULL) {delete fontSource; fontSource = NULL;}
     if (glyphTexture != 0) {glDeleteTextures(1,&glyphTexture); glyphTexture = 0;}
     Array<unsigned char> *fontData = new Array<unsigned char>();
@@ -1115,16 +1116,15 @@ void dialogFontGlyphs(bool openIt, const char *fontFileName) {
   if (rebuildGlyphs) {
     rebuildGlyphs = false;
     int glyphCount = 0;
+    initStatusBar();
     for (int i = 0; i < 0x10000; i++) {if (fontSource->hasGlyph((unsigned short)i)) glyphCount++;}
     glyphTextureWidth = glyphXRes * countX;
     int countY = (glyphCount + countX - 1) / countX;
     glyphTextureHeight = glyphYRes * countY;
-    Array<unsigned int> graphic; graphic.resize(glyphTextureWidth * glyphTextureHeight);
-    for (int j = 0; j < glyphTextureWidth*glyphTextureHeight; j++) {
-      graphic[j] = 0xffffffff;
-    }
+    Array<unsigned int> graphic; graphic.resize(glyphTextureWidth * glyphTextureHeight); unsigned int *dest = &graphic[0]; for (int j = 0; j < glyphTextureWidth*glyphTextureHeight; j++) {*dest++ = 0xffffffff;}
     int count = 0;
     for (int k = 0; k < 0x10000; k++) {
+      if (k != 0 && (k % 0x1000)==0) updateStatusBar();
       int k2 = k + unicodePlane * 0x10000;
       if (fontSource->hasGlyph(k2)) {
         int cx = count % countX;

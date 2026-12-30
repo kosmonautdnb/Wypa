@@ -525,7 +525,7 @@ void drawBrushSelect(bool pencil) {
           img.free();
         }
       }
-    } else toolTip("Get a transparency based brush from selection");
+    } else toolTip("Get a transparency based brush from selected region");
     if (roundButton("Load brushes##DRAWBRUSHSELECTLOADBRUSHES",true)) {dialogLoadSave(true,DIALOG_LOADBRUSHES);} else toolTip("Load a brush palette");
     if (roundButton("Save brushes##DRAWBRUSHSELECTSAVEBRUSHES",true)) {dialogLoadSave(true,DIALOG_SAVEBRUSHES);} else toolTip("Save the brush palette");
     ImGui::Separator();
