@@ -478,6 +478,7 @@ void drawMenuBar() {
         int count = 0;
         for (int i = 0; i < (int)currentCanvas->layers.size(); i++) if (currentCanvas->layers[i]->state.selected || currentCanvas->layers[i]->state.active) {count++;}
         if (ImGui::MenuItem("Gallery",NULL,galleryVisible)) {galleryVisible = !galleryVisible;}
+        if (ImGui::MenuItem("Paint mode grid")) {dialogLayerModes(true);}
         ImGui::Separator();
         if (ImGui::BeginMenu("Monitor setup")) {
           if (ImGui::MenuItem("Monitor calibration",NULL,hasMonitorCalibration)) {dialogMonitorGamma(true);}

@@ -241,6 +241,7 @@ void dialogs() {
   dialogTemperature(false);
   dialogPaletteTransfer(false);
   dialogHoughLines(false);
+  dialogLayerModes(false);
 }
 
 void drawDialogs() {
@@ -2075,6 +2076,154 @@ void dialogHoughLines(bool openIt) {
   ImGui::SameLine();
   if (ImGui::Button("Close##DIALOGHOUGHLINESCLOSE")) {
     ImGui::CloseCurrentPopup();
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
+int unorderedLayerMode(int ordered) {
+  const int itemCount = LAYERMODES_ORDERED_COUNT; static int ordering[itemCount] = {LAYERMODES_ORDERED}; return (unsigned int)ordered<(unsigned int)itemCount?ordering[ordered]:0;
+}
+
+void dialogLayerModes(bool openIt) {
+  const int tilesPerRow = 5;
+  static int tileWidth = 0;
+  static int tileHeight = 0;
+  static GLuint texture = 0;
+  static int baseMode = 0;
+  static int modeBefore = 0;
+  static bool scrollReset = false;
+  static bool rebuildTexture = false;
+  static bool somethingChanged = false;
+  static float opacity;
+  static float opacityBefore;
+  Layer *l = currentCanvas->getActiveLayer();
+  if (openIt) {
+    beforeUndoPoint();
+    baseMode = l != NULL ? l->mode : 0; modeBefore = baseMode;
+    opacity = l != NULL ? l->state.alpha : 1; opacityBefore = opacity;
+    tileWidth = main_window_xres*3/4/tilesPerRow;
+    double aspect = 1.0 / aspectRatio * main_window_xres / main_window_yres; if (aspect == 0) aspect = 1;
+    tileHeight = tileWidth*aspect;
+    if (texture != 0) {glDeleteTextures(1,&texture); texture = 0;}
+    scrollReset = true;
+    rebuildTexture = true;
+    somethingChanged = false;
+  }
+  DIALOGSTART("Paint mode grid")
+  static double k = 0; k += timeDelta*2; k = fmod(k,100); int t = (int)k;
+
+  if (rebuildTexture) {
+    rebuildTexture = false;
+
+    double canvasWidth = currentCanvas->canvasX1-currentCanvas->canvasX0;
+    double canvasHeight = currentCanvas->canvasY1-currentCanvas->canvasY0;
+    if (canvasWidth < 1) canvasWidth = 1;
+    if (canvasHeight < 1) canvasHeight = 1;
+    double scale = (double)tileWidth/canvasWidth;
+    double a2 = aspectRatio * main_window_yres / main_window_xres;
+    if (canvasHeight * scale > tileHeight) scale = (double)tileHeight/canvasHeight/a2;
+    double scaleX = scale;
+    double scaleY = scale * a2;
+
+    if (texture != 0) {glDeleteTextures(1,&texture); texture = 0;}
+    int count = LAYERMODES_ORDERED_COUNT;
+    Array<unsigned int> pixels; pixels.resize(tileWidth*tileHeight*count);
+    float opacityBefore = l != NULL ? l->state.alpha:1;
+    for (int i = 0; i < count; i++) {
+      if (l != NULL) {
+        l->mode = unorderedLayerMode(i);
+        l->state.alpha = opacity;
+      }
+      Canvas *copyCanvas = new Canvas();
+      copyCanvas->init(tileWidth,tileHeight);
+      copyCanvas->canvasX0 = 0; copyCanvas->canvasY0 = 0;
+      copyCanvas->canvasX1 = tileWidth; copyCanvas->canvasY1 = tileHeight;
+      copyCanvas->transform.fresh();
+      copyCanvas->transform.scaleAround(1.0/scaleX,1.0/scaleY,0,0);
+      copyCanvas->transform.translate(currentCanvas->canvasX0*scaleX,currentCanvas->canvasY0*scaleY);
+      double moveX = (canvasWidth-(double)tileWidth/scaleX)*0.5;
+      double moveY = (canvasHeight-(double)tileHeight/scaleY)*0.5;
+      copyCanvas->transform.translate(moveX*scaleX, moveY*scaleY);
+      copyCanvas->layers = currentCanvas->layers; copyCanvas->update(true); copyCanvas->layers.clear();
+      Layer *l2 = layerFromCanvas(copyCanvas);
+      for (int y = 0; y < tileHeight; y++) {
+        for (int x = 0; x < tileWidth; x++) {
+          pixels[x+(y+i*tileHeight)*tileWidth] = l2->pixels[x+y*l2->width];
+        }
+      }
+      delete l2; delete copyCanvas;
+    }
+    if (l != NULL) {
+      l->mode = baseMode;
+      l->state.alpha = opacityBefore;
+    }
+    glGenTextures(1,&texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA, tileWidth, tileHeight*count, 0, GL_RGBA, GL_BYTE, &pixels[0]);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glBindTexture(GL_TEXTURE_2D,0);
+  }
+
+  if (l != NULL) {
+    ImGui::Text("\"%s\"",l->name); 
+    ImGui::SameLine();
+    float opacity2 = opacity * 100.f; ImGui::Text("Opacity"); ImGui::SameLine(); if (ImGui::SliderFloat("##DIALOGLAYERMODESS",&opacity2,0,100.f,"%.2f%%")) {somethingChanged = true;} 
+    opacity = opacity2 / 100.f;
+    if (!ImGui::IsAnyItemActive() && somethingChanged) {somethingChanged = false; rebuildTexture = true; shouldUpdateAll = true; if (l != NULL) {l->state.alpha = opacity;}}
+    if (opacity < 0) opacity = 0; 
+    if (opacity > 1) opacity = 1;
+    ImGui::SameLine();
+    ImGui::Text("mode:%s[%s]",layerModeNames[baseMode],layerModeNamesFull[baseMode]);
+  }
+
+  ImGui::BeginChild("##LAYERMODESCHILD",ImVec2((tileWidth+4)*tilesPerRow+16,main_window_yres*3/4));
+  if (scrollReset) {scrollReset = false; ImGui::SetScrollHere();}
+  ImGui::Text("");
+  int count = LAYERMODES_ORDERED_COUNT;
+  if (texture != 0) {
+    for (int i = 0; i < count; i++) {
+      int mode = unorderedLayerMode(i);
+      bool isCurrent = mode == baseMode;
+      if ((int)(i % tilesPerRow)!=0) ImGui::SameLine();
+      ImGui::Image((ImTextureID)texture, ImVec2(tileWidth,tileHeight), ImVec2(0,(float)i/count), ImVec2(1,(float)(i+1)/count));
+      if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(0)) {
+        baseMode = unorderedLayerMode(i);
+        if (l != NULL) {l->mode = baseMode; shouldUpdateAll = true;}
+      }
+      ImVec2 minB = ImGui::GetItemRectMin(); ImVec2 maxB = ImGui::GetItemRectMax();
+      ImGui::GetWindowDrawList()->AddRect(minB,maxB,isCurrent ? ((t & 1) ? 0xff0000ff:0xff000000) : 0xff000000);
+      toolTip("mode:%s[%s]",layerModeNames[mode],layerModeNamesFull[mode]);
+      float f = (float)ImGui::GetWindowFontSize();
+      ImVec2 p = ImVec2(minB.x,maxB.y-f); p.x += 2; p.y -= 1;
+      ImVec2 pn = p; pn.y += 1;
+      ImGui::GetWindowDrawList()->AddText(ImGui::GetWindowFont(),f,pn,0xff000000, layerModeNames[mode]);
+      ImGui::GetWindowDrawList()->AddText(ImGui::GetWindowFont(),f,p,0xff808000, layerModeNames[mode]);
+    }
+  }
+  ImGui::EndChild();
+
+  if (ImGui::Button("Apply##DIALOGLAYERMODESAPPLY")) {
+    ImGui::CloseCurrentPopup();
+    if (texture != 0) {glDeleteTextures(1,&texture); texture = 0;}
+    if (l != NULL) {
+      l->mode = baseMode;
+      l->state.alpha = opacity;
+    }
+    afterUndoPoint();
+    shouldUpdateAll = true;
+  } else toolTip("Use the selected layer mode");
+  ImGui::SameLine();
+  if (ImGui::Button("Close##DIALOGLAYERMODESCLOSE")) {
+    ImGui::CloseCurrentPopup();
+    if (texture != 0) {glDeleteTextures(1,&texture); texture = 0;}
+    if (l != NULL) {
+      l->mode = modeBefore;
+      l->state.alpha = opacityBefore;
+    }
+    shouldUpdateAll = true;
   } else toolTip("Just close this view");
   DIALOGEND()
 }

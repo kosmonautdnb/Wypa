@@ -161,6 +161,7 @@ void dialogSettings(bool openIt);
 void dialogTemperature(bool openIt);
 void dialogPaletteTransfer(bool openIt);
 void dialogHoughLines(bool openIt);
+void dialogLayerModes(bool openIt);
 
 void dialogOverwrite(bool openIt);
 void dialogCreateFolder(bool openIt);

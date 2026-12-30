@@ -751,6 +751,10 @@
       "The gallery shows just the single layer/preview for a picture." _N_
       "If the picture has transparencies, it is shown with \"Premul\"." _N_
     "}" _N_
+    "Paint mode grid{" _N_
+      "Here you can preview all layer modes, if these modes would" _N_
+      "be taken by the current active layer as a table of thumbnails." _N_
+    "}" _N_
     "Monitor calibration{" _N_
       "Let's you enter a gamma value for the monitor." _N_
       "Gamma is actually the color value raised to the power of" _N_

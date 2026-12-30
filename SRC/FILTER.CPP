@@ -5003,7 +5003,7 @@ bool filterHoughLines(float edgeThresh, float linesThresh) {
 
   initStatusBar();
 
-  Array<float> edgeDetects; edgeDetects.resize(l->width*l->height); edgeDetects.fill(0.f);
+  Array<float> edgeDetects; Templated<float>::arrayResize(edgeDetects,l->width*l->height); edgeDetects.fill(0.f);
   for (int y = 1; y < l->height-1; y++) {
     for (int x = 1; x < l->width-1; x++) {
       int colp0 = l->pixels[x+1+y*l->width];
@@ -5025,7 +5025,7 @@ bool filterHoughLines(float edgeThresh, float linesThresh) {
   double diag = sqrt((double)l->width*0.5*(double)l->width*0.5+(double)l->height*0.5*(double)l->height*0.5);
   double k2 = 1.0 / diag;
   double k3 = (double)distancebins*0.5;
-  Array<int> _bins; _bins.resize(radiusbins*distancebins); _bins.fill(0); int *bins = &_bins[0];
+  Array<int> _bins; Templated<int>::arrayResize(_bins,radiusbins*distancebins); _bins.fill(0); int *bins = &_bins[0];
   int s = l->width * l->height; int portionSize = s / 16; if (portionSize==0) portionSize=1;
   bool hasSelection = l->hasSelection();
   beforeUndoPoint();
