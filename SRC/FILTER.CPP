@@ -4994,3 +4994,95 @@ bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intens
   }
   return true;
 }
+
+bool filterHoughLines(float edgeThresh, float linesThresh) {
+  Layer *l = currentCanvas->getActiveLayer();
+  if (l == NULL) return false;
+  if (l->width <= 0 || l->height <= 0) return false;
+  if (locked(l,LOCK_ANY)) return false;
+
+  initStatusBar();
+
+  Array<float> edgeDetects; edgeDetects.resize(l->width*l->height); edgeDetects.fill(0.f);
+  for (int y = 1; y < l->height-1; y++) {
+    for (int x = 1; x < l->width-1; x++) {
+      int colp0 = l->pixels[x+1+y*l->width];
+      int coln0 = l->pixels[x-1+y*l->width];
+      int col0p = l->pixels[x+(y+1)*l->width];
+      int col0n = l->pixels[x+(y-1)*l->width];
+      int _p0 = (colp0 & 255)+((colp0>>8) & 255)+((colp0>>16) & 255);
+      int _n0 = (coln0 & 255)+((coln0>>8) & 255)+((coln0>>16) & 255);
+      int _0p = (col0p & 255)+((col0p>>8) & 255)+((col0p>>16) & 255);
+      int _0n = (col0n & 255)+((col0n>>8) & 255)+((col0n>>16) & 255);
+      double dx = (double)(_p0-_n0) / 3.0; double dy = (double)(_0p-_0n) / 3.0;
+      edgeDetects[x+y*l->width] = (float)sqrt(dx*dx+dy*dy);
+    }
+  }
+
+  int radiusbins = 200; double k1 = 2.0*PI/(double)radiusbins;
+
+  int distancebins = (int)sqrt((double)(l->width*l->width+l->height*l->height));
+  double diag = sqrt((double)l->width*0.5*(double)l->width*0.5+(double)l->height*0.5*(double)l->height*0.5);
+  double k2 = 1.0 / diag;
+  double k3 = (double)distancebins*0.5;
+  Array<int> _bins; _bins.resize(radiusbins*distancebins); _bins.fill(0); int *bins = &_bins[0];
+  int s = l->width * l->height; int portionSize = s / 16; if (portionSize==0) portionSize=1;
+  bool hasSelection = l->hasSelection();
+  beforeUndoPoint();
+  beforePaintOnAlpha(l);
+
+  int maxb = 0;
+  for (int i = 0; i < s; i++) {
+    if ((i!=0) && (i % portionSize)==0) UPDATESTATUSBARWITHBREAK();
+    if ((!hasSelection)||(l->pixelStates[i] & PIXELSTATE_SELECTED)) {
+      if (edgeDetects[i] > edgeThresh) {
+        double x = (double)(i % l->width); double y = (double)(i / l->width);
+        x -= (double)l->width * 0.5; y -= (double)l->height * 0.5;
+        for (int j = 0; j < radiusbins; j++) {
+          double a = (double)j*k1; double d = ((sin(a)*x + cos(a)*y)*k2+1)*k3;
+          int di = (int)d;
+          if (di < 0) di = 0;
+          if (di >= distancebins) di = distancebins - 1;
+          bins[j+di*radiusbins]++;
+          if (bins[j+di*radiusbins]>maxb) maxb = bins[j+di*radiusbins];
+        }
+      }
+    }
+  }
+  int thresh = (int)(maxb * linesThresh); edgeDetects.fill(0); int maxe = 0;
+  {for (int i = 0; i < s; i++) {
+    if ((i!=0) && (i % portionSize)==0) UPDATESTATUSBARWITHBREAK();
+    if ((!hasSelection)||(l->pixelStates[i] & PIXELSTATE_SELECTED)) {
+      double x = (double)(i % l->width); double y = (double)(i / l->width);
+      x -= (double)l->width * 0.5; y -= (double)l->height * 0.5;
+      for (int j = 0; j < radiusbins; j++) {
+        double a = (double)j*k1; double d = ((sin(a)*x + cos(a)*y)*k2+1)*k3;
+        int di = (int)d;
+        if (di < 0) di = 0;
+        if (di >= distancebins) di = distancebins - 1;
+        int b = bins[j+di*radiusbins];
+        if (b > thresh) {
+          edgeDetects[i] += b;
+          if (edgeDetects[i] > maxe) maxe = edgeDetects[i];
+        }
+      }
+    }
+  }}
+
+  {for (int i = 0; i < s; i++) {
+    if ((i!=0) && (i % portionSize)==0) updateStatusBar();
+    if ((!hasSelection)||(l->pixelStates[i] & PIXELSTATE_SELECTED)) {
+      int k = edgeDetects[i];
+      if (maxb > 0) {
+        int grey = k * 255 / maxe;
+        l->pixels[i] = grey | (grey<<8) | (grey<<16) | (l->pixels[i] & 0xff000000);
+      }
+    }
+  }}
+
+  afterPaintOnAlpha(l);
+  updatedPixels(l);
+  afterUndoPoint();
+  repaintLayer(l,true);
+  return true;
+}

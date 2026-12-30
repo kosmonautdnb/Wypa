@@ -96,6 +96,7 @@ bool filterFlatNoise(class Layer *layer, float influence, bool circularOn, float
 bool filterNonMaximumSupressionPoints(class Layer *layer, float intensity);
 bool filterSetColorTemperature(class Layer *dest, class Layer *source, double kelvinDelta);
 bool filterPaletteTransfer(class Layer *dest, class Layer *source, double intensity, bool keepLuma);
+bool filterHoughLines(float edgeThres, float linesThresh);
 
 double getColorTemperature(class Layer *layer);
 

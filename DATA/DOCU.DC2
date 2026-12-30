@@ -1112,6 +1112,9 @@
       "If you need a y sine wave just draw some shaded bars horizontally" _N_
       "into the green channel. For a x sine wave do red vertical bars." _N_
     "}" _N_
+    "Hough lines{" _N_
+      "A simple yet artistic version of the Hough Lines filter." _N_
+    "}" _N_
     "OCR black & white{" _N_
       "Actually not so useful for normal painting, but you may prepare." _N_
       "photographs of text for better readability with it." _N_

@@ -588,6 +588,7 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Pixelart inflate",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogPixelArtInflate(true);}
           if (ImGui::MenuItem("Clahe lighting",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogClahe(true);}
           if (ImGui::MenuItem("Displacement mapping",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogDisplacementMap(true);}
+          if (ImGui::MenuItem("Hough lines",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogHoughLines(true);}
           ImGui::EndMenu();
         }
         ImGui::Separator();

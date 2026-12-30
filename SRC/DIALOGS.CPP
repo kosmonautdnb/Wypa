@@ -240,6 +240,7 @@ void dialogs() {
   dialogSettings(false);
   dialogTemperature(false);
   dialogPaletteTransfer(false);
+  dialogHoughLines(false);
 }
 
 void drawDialogs() {
@@ -2053,6 +2054,27 @@ void dialogPaletteTransfer(bool openIt) {
     if (clone != NULL) {delete clone; clone = NULL;}
     ImGui::CloseCurrentPopup();
     shouldUpdateAll = true;
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
+void dialogHoughLines(bool openIt) {
+  static float edgeThreshold = 32;
+  static float lineThreshold = 0;
+  if (openIt) {
+  }
+  DIALOGSTART("Hough lines")
+  ImGui::PushItemWidth(7*10);
+  ImGui::Text("Edge detection damping"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGHOUGHLINESEDGET", &edgeThreshold); toolTip("Values(0..255) reduces edge detection sensitivity");
+  ImGui::Text("Line cut"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGHOUGHLINESLINES", &lineThreshold); toolTip("Values(0..1) cuts out not so prominent lines");
+  ImGui::PopItemWidth();
+  if (ImGui::Button("Apply##DIALOGHOUGHLINESAPPLY")) {
+    ImGui::CloseCurrentPopup();
+    filterHoughLines(edgeThreshold, lineThreshold);
+  } else toolTip("Apply the hough lines");
+  ImGui::SameLine();
+  if (ImGui::Button("Close##DIALOGHOUGHLINESCLOSE")) {
+    ImGui::CloseCurrentPopup();
   } else toolTip("Just close this view");
   DIALOGEND()
 }
