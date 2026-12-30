@@ -3648,7 +3648,9 @@ void updateCanvas(Canvas *canvas, int x0, int y0, int x1, int y1, Layer *layer) 
           if (r > 255) r = 255;
           if (g > 255) g = 255;
           if (b > 255) b = 255;
-          if ((int)((rgb0>>24) & 255)>a) a = rgb0>>24;
+          //if ((int)((rgb0>>24) & 255)>a) a = rgb0>>24; // removed/exchanged in Wypa v1.06 (to get merging of premultiplied layers working)
+          a = (int)((int)((rgb0>>24) & 255)*a2/255+(int)((rgb1>>24) & 255)*alpha);
+          if (a > 255) a = 255;
           col = r|(g<<8)|(b<<16)|(a<<24);
         } break;
       case LAYERMODE_MAX: {
