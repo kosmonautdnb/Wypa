@@ -513,7 +513,7 @@ Array<MergeLayerUndo> mergeLayerUndo;
 bool isMergeOrDeleteLayerUndo = true;
 
 void freeMergeLayerUndo() {
-  for (int i = 0; i < mergeLayerUndo.size(); i++) if (mergeLayerUndo[i].layer != NULL) {delete mergeLayerUndo[i].layer; mergeLayerUndo[i].layer = NULL;}
+  for (int i = 0; i < (int)mergeLayerUndo.size(); i++) if (mergeLayerUndo[i].layer != NULL) {delete mergeLayerUndo[i].layer; mergeLayerUndo[i].layer = NULL;}
   mergeLayerUndo.clear();
   isMergeOrDeleteLayerUndo = true;
 }
@@ -538,11 +538,11 @@ void doMergeLayerUndo() {
   bool atleastOne = true;
   while(atleastOne) {
     atleastOne = false;
-    for (int i = 0; i < mergeLayerUndo.size(); i++) {
+    for (int i = 0; i < (int)mergeLayerUndo.size(); i++) {
       MergeLayerUndo *m = &mergeLayerUndo[i];
       if (m->canvas != currentCanvas) continue;
       bool found = false;
-      for (int j = 0; j < currentCanvas->layers.size(); j++) {
+      for (int j = 0; j < (int)currentCanvas->layers.size(); j++) {
         Layer *l = currentCanvas->layers[j];
         if (l->id == m->idAbove) {
           currentCanvas->layers.insert(m->layer,j+1);
@@ -561,7 +561,7 @@ void doMergeLayerUndo() {
       if (found) break; // because of destroys *m
     }
     if (atleastOne) {
-      for (int j = 0; j < currentCanvas->layers.size(); j++) currentCanvas->layers[j]->state.active = false; // needed
+      for (int j = 0; j < (int)currentCanvas->layers.size(); j++) currentCanvas->layers[j]->state.active = false; // needed
     }
   }
   freeMergeLayerUndo();

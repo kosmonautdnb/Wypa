@@ -1230,7 +1230,7 @@ void useToolMove() {
     if (selected.size()>1) {
       if (!lastRight) {
         Vector center;
-        for (int i2 = 0; i2 < selected.size(); i2++) {
+        for (int i2 = 0; i2 < (int)selected.size(); i2++) {
           Layer *l = selected[i2];
           Vector c = l->boundingBox();
           center += Vector((c.z-c.x)*0.5+c.x,(c.w-c.y)*0.5+c.y,1);
