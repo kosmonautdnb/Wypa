@@ -1223,26 +1223,24 @@ void useToolMove() {
   }
   static bool lastRight = ImGui::IsMouseDown(1);
   if (ImGui::IsMouseDown(1)) {
-    Layer *l = currentCanvas->getActiveLayer(); 
-    if (l != NULL) {
-      static double centerX=0,centerY=0;
-      static double lastAngle = -1;
-      double lx, ly; //currentCanvas->getLayerPos(l, mouseX, mouseY, lx, ly); updated the rotation formula
+    Array<Layer *> selected;
+    for (int i = 0; i < (int)currentCanvas->layers.size(); i++) {if (currentCanvas->layers[i]->state.selected||currentCanvas->layers[i]->state.active) selected.push_back(currentCanvas->layers[i]);}
+    static double centerX=0,centerY=0;
+    static double lastAngle = -1;
+    if (selected.size()>1) {
       if (!lastRight) {
-        centerX = (double)l->width/2.0; centerY = (double)l->height/2.0; lastAngle = -1;
-        if (l->type == LAYERTYPE_TILEMAP) {
-          Layer *l2 = currentCanvas->getLayerById(l->tileSourceLayerId);
-          if (l2 != NULL) {
-            centerX *= l2->toolInfo.tilingWidth;
-            centerY *= l2->toolInfo.tilingHeight;
-          }
+        Vector center;
+        for (int i2 = 0; i2 < selected.size(); i2++) {
+          Layer *l = selected[i2];
+          Vector c = l->boundingBox();
+          center += Vector((c.z-c.x)*0.5+c.x,(c.w-c.y)*0.5+c.y,1);
         }
-        Vector c((double)centerX,(double)centerY); c = inverse2(l->transform.transformation)*c; centerX = c.x; centerY = c.y; 
+        if (center.z != 0) center /= center.z;
+        centerX = center.x; centerY = center.y;
+        lastAngle = -1;
       }
-
-      currentCanvas->getCanvasPos(mouseX, mouseY, lx, ly);
+      double lx = 0, ly = 0; currentCanvas->getCanvasPos(mouseX, mouseY, lx, ly);
       double deltaX = (lx - centerX); double deltaY = (ly - centerY);
-
       if (deltaX != 0 && deltaY != 0) {
         double angle = fmod((atan2(deltaY,deltaX)*180.0/PI+360-90),360.0);
         if (lastAngle<0) lastAngle = angle;
@@ -1256,8 +1254,45 @@ void useToolMove() {
         if (d <= -0.9999) d = -0.9999;
         double angleDelta = asin(d) * 180.0 / PI;
         lastAngle = angle;
-        l->rotateByDegrees(angleDelta);
+        currentCanvas->setBoundingAngleDegrees(currentCanvas->getBoundingAngleDegrees()+angleDelta);
+        shouldUpdateAll = true;
       }  
+    } else {
+      Layer *l = currentCanvas->getActiveLayer(); 
+      if (l != NULL) {
+        double lx, ly; //currentCanvas->getLayerPos(l, mouseX, mouseY, lx, ly); updated the rotation formula
+        if (!lastRight) {
+          centerX = (double)l->width/2.0; centerY = (double)l->height/2.0; lastAngle = -1;
+          if (l->type == LAYERTYPE_TILEMAP) {
+            Layer *l2 = currentCanvas->getLayerById(l->tileSourceLayerId);
+            if (l2 != NULL) {
+              centerX *= l2->toolInfo.tilingWidth;
+              centerY *= l2->toolInfo.tilingHeight;
+            }
+          }
+          Vector c((double)centerX,(double)centerY); c = inverse2(l->transform.transformation)*c; centerX = c.x; centerY = c.y; 
+          lastAngle = -1;
+        }
+  
+        currentCanvas->getCanvasPos(mouseX, mouseY, lx, ly);
+        double deltaX = (lx - centerX); double deltaY = (ly - centerY);
+  
+        if (deltaX != 0 && deltaY != 0) {
+          double angle = fmod((atan2(deltaY,deltaX)*180.0/PI+360-90),360.0);
+          if (lastAngle<0) lastAngle = angle;
+          double x0 = sin(angle*PI/180.0);
+          double y0 = cos(angle*PI/180.0);
+          double x1 = sin(lastAngle*PI/180.0);
+          double y1 = cos(lastAngle*PI/180.0);
+          double nx0 = -y0, ny0 = x0;
+          double d = nx0*x1+ny0*y1;
+          if (d >= 0.9999) d = 0.9999;
+          if (d <= -0.9999) d = -0.9999;
+          double angleDelta = asin(d) * 180.0 / PI;
+          lastAngle = angle;
+          l->rotateByDegrees(angleDelta);
+        }  
+      }
     }
   }
   lastRight = ImGui::IsMouseDown(1);
