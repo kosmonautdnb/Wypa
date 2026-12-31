@@ -2637,7 +2637,8 @@ void dialogDeleteLayers(bool openIt) {
 
   if (!layers.empty()) {
     if (ImGui::Button("Delete these layers##DIALOGDELETELAYERSDELETE")) {
-      for (int i = 0; i < (int)layers.size(); i++) {
+      freeMergeLayerUndo();
+      for (int i = (int)layers.size()-1; i >= 0; i--) {
         currentCanvas->eraseLayer(layers[i]);
       }
       if (!currentCanvas->layers.empty()) currentCanvas->setActiveLayer(0);

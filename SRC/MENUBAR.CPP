@@ -286,7 +286,9 @@ void drawMenuBar() {
         int count = 0;
         for (int i = 0; i < (int)currentCanvas->layers.size(); i++) if (currentCanvas->layers[i]->state.selected || currentCanvas->layers[i]->state.active) {one = true; count++;}
         if (useUndo) {
-          if (ImGui::MenuItem(combined(String("Undo[") + String::fromInt(availableUndos) + String("]##UNDO")).c_str(),NULL,false,availableUndos>0)) {undo();}
+          String undoSuffix = hasMergeLayerUndo() ? (isMergeOrDeleteLayerUndo ? " (unmerge)" : " (undelete)") : "";
+          bool isUnDelete = hasMergeLayerUndo() && (!isMergeOrDeleteLayerUndo);
+          if (ImGui::MenuItem(combined(String("Undo[") + String::fromInt(availableUndos) + String("]") + undoSuffix + "##UNDO").c_str(),NULL,false,availableUndos>0||isUnDelete)) {undo();}
           if (ImGui::MenuItem("Redo",NULL,false,availableRedos>0)) {redo();}
           ImGui::Separator();
         }

@@ -43,6 +43,12 @@ void redo();
 
 void revertToBeforeUndoPoint();
 
+extern bool isMergeOrDeleteLayerUndo;
+void freeMergeLayerUndo();
+void addMergeLayerUndo(class Layer *layer, unsigned int layerIdAbove);
+bool hasMergeLayerUndo();
+void doMergeLayerUndo();
+
 #define S_UNDO_CPP()
 
 #endif // __UNDO_HPP__

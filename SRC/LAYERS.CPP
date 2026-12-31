@@ -4420,15 +4420,20 @@ void Canvas::insertLayer(Layer *layer, int position) {
 
 void Canvas::eraseLayer(Layer *layer) {
   bool found = false;
+  unsigned int aboveId = 0;
   for (int i = 0; i < (int)layers.size(); i++) {
     if (layers[i] == layer) {
+      aboveId = i > 0 ? layers[i-1]->id : 0;
       layers.erase(i,1);
       found = true;
       i--;
       shouldUpdateAll = true;
     }
   }
-  if (found && layer != NULL) delete layer;
+  if (found && layer != NULL) {
+    isMergeOrDeleteLayerUndo = false; addMergeLayerUndo(layer,aboveId);
+    //delete layer; // before Wypa v1.06 no undo for this
+  }
 }
 
 void Canvas::insertTextLayer() {
@@ -4624,6 +4629,7 @@ void Canvas::rotate90DegreesBackward() {
 }
 
 void Canvas::mergeDownLayers() {
+  freeMergeLayerUndo();
   int lastPos = 0;
   for (int i = 0; i < (int)layers.size(); i++) {
     if (layers[i]->state.selected || layers[i]->state.active) {
@@ -4641,15 +4647,18 @@ void Canvas::mergeDownLayers() {
   updatedPixels(layers[lastPos]);
   updatedPixelStates(layers[lastPos]);
   delete l;
+  Array<Layer*> last; last = layers; int i3 = 0;
   for (int i2 = 0; i2 < (int)layers.size(); i2++) {
     if (layers[i2]->state.selected || layers[i2]->state.active) {
       if (i2 != lastPos) {
         if (i2 < lastPos) lastPos--;
-        delete layers[i2];
+        isMergeOrDeleteLayerUndo = true; addMergeLayerUndo(layers[i2],i3 > 0 ? last[i3-1]->id : 0);
+          //delete layers[i2]; before Wypa v1.06 it was impossible to unmerge
         layers.erase(i2,1);
         i2--;
       }
     }
+    i3++;
   }
   noSelectedLayers();
   setActiveLayer(lastPos);
@@ -6275,7 +6284,7 @@ void duplicatePicture(bool mergeLayers) {
   if (mergeLayers) {
     for (int i = 0; i < (int)zwo->layers.size(); i++) if (zwo->layers[i]->type == LAYERTYPE_TILEMAP) zwo->layers[i]->convertToBitmap(zwo);
     zwo->selectAllLayers();
-    zwo->mergeDownLayers();
+    zwo->mergeDownLayers(); freeMergeLayerUndo();
     if (zwo->layers.size()>0) {
       zwo->setActiveLayer(0);
       zwo->getActiveLayer()->state.visible = true;
