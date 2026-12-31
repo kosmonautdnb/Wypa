@@ -129,6 +129,12 @@ void flashLayer(Layer *l) {
   tinyWait();
 }
 
+void flashCurrentLayers() {
+  for (int i = 0; i < (int)currentCanvas->layers.size(); i++) {
+    Layer *l = currentCanvas->layers[i]; if (l->state.active || l->state.selected) flashLayer(l);
+  }
+}
+
 void drawMenuBar() {
   static int screenShot = 0;
   static int red = 0; if (red > 0) red--;
@@ -370,8 +376,7 @@ void drawMenuBar() {
         bool one = false;
         int count = 0;
         bool oneLocked = false;
-        Layer *singleLayer = NULL;
-        for (int i = 0; i < (int)currentCanvas->layers.size(); i++) if (currentCanvas->layers[i]->state.selected || currentCanvas->layers[i]->state.active) {singleLayer = currentCanvas->layers[i]; one = true; count++; if (currentCanvas->layers[i]->state.lockBits & LOCK_USER) oneLocked = true;}
+        for (int i = 0; i < (int)currentCanvas->layers.size(); i++) if (currentCanvas->layers[i]->state.selected || currentCanvas->layers[i]->state.active) {one = true; count++; if (currentCanvas->layers[i]->state.lockBits & LOCK_USER) oneLocked = true;}
         if (ImGui::MenuItem("Add layer")) {dialogAddLayer(true);}
         if (ImGui::MenuItem("Insert layer like this layer",NULL,false,count == 1)) {currentCanvas->insertLayerLikeThisLayer();}
         if (ImGui::MenuItem("Delete layer(s)",NULL,false,one)) {dialogDeleteLayers(true);}
@@ -436,7 +441,7 @@ void drawMenuBar() {
         if (ImGui::MenuItem("Resize layer by repetition",NULL,false,count == 1 && currentCanvas->getActiveLayer()!=NULL)) {dialogResizeLayerByRepetition(true);}
         ImGui::Separator();
         if (ImGui::MenuItem("Expand layer area by two",NULL,false,count == 1 && currentCanvas->getActiveLayer()!=NULL)) {Layer *l = currentCanvas->getActiveLayer(); beforeUndoPoint();l->enlargenLayerBy(l->width/2, l->height/2, l->width/2, l->height/2);afterUndoPoint(); flashLayer(l);}
-        if (ImGui::MenuItem("Crop layer(s) by alpha",NULL,false,one)) {beforeUndoPoint();currentCanvas->cropLayersByAlpha(1);afterUndoPoint(); if (count == 1) {flashLayer(singleLayer);}}
+        if (ImGui::MenuItem("Crop layer(s) by alpha",NULL,false,one)) {beforeUndoPoint();currentCanvas->cropLayersByAlpha(1);afterUndoPoint(); flashCurrentLayers();}
         if (ImGui::MenuItem("Delete layer(s) pixels by canvas",NULL,false,one)) {dialogCropByCanvas(true);}
         ImGui::Separator();
         if (ImGui::BeginMenu("Lock/unlock layer(s)")) {
