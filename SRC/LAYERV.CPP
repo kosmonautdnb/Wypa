@@ -102,8 +102,11 @@ void updateLayerTexture(Layer *l, unsigned int layerTexture) {
   }
 }
 
+bool toolTipLayerPreviewShown = false;
+
 void toolTipLayerPreview(Layer *l) {
   if (!showToolTips) return;
+  toolTipLayerPreviewShown = true;
   if (l->width > 0 && l->height > 0) {
     double layerPreviewAspect = (double)l->width / l->height;
     updateLayerTexture(l, layerPreview);
@@ -449,7 +452,18 @@ void drawLayerView() {
     ImVec2 p0; p0.x = cursor.x+sidebar_width-16-layerThumbWidth; p0.y = cursor.y; 
     ImVec2 p1; p1.x = cursor.x+sidebar_width-16; p1.y = cursor.y + CELLSIZE;
     ImGui::GetWindowDrawList()->AddImage((ImTextureID)layerTextureIds[i],p0,p1,ImVec2(0,0),ImVec2(1,1));
-    if (ImGui::IsMouseHoveringRect(p0,p1)) toolTipLayerPreview(l);
+
+    static int firstToolTip = 0;
+    if (toolTipLayerPreviewShown) firstToolTip++;
+
+    if (ImGui::IsMouseHoveringRect(p0,p1)) {
+      if (firstToolTip == 1) {
+        toolTip("Use <CTRL> to copy selection whilst switching layers\nUse right button to see just the layer alone");
+        firstToolTip--;    
+      }
+      else
+        toolTipLayerPreview(l);
+    }
 
     //ImGui::SetCursorScreenPos(ImVec2(cursor.x,cursor.y+CELLSIZE));
     ImGui::Separator();
