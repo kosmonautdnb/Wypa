@@ -639,6 +639,12 @@
       "to the left, right, top or bottom." _N_
       "The layer gets resized and repostioned accordingly." _N_
     "}" _N_
+    "Expand layer area by two{" _N_
+      "Sometimes your layers may be too small to fit in a selection" _N_
+      "or to paint in them. This option increase width and height of the" _N_
+      "currently active layer by width/2,height/2 on either sides." _N_
+      "You may also use layer properties to enlargen the layers." _N_
+    "}" _N_
     "Crop layer(s) by alpha{" _N_
       "The layer(s) get cut on the borders where the alpha" _N_
       "value/transparency is 0. The layer data is smaller and" _N_
