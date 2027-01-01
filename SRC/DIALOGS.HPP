@@ -163,6 +163,7 @@ void dialogPaletteTransfer(bool openIt);
 void dialogHoughLines(bool openIt);
 void dialogLayerModes(bool openIt);
 void dialogQuadtree(bool openIt);
+void dialogZoomLayers(bool openIt);
 
 void dialogOverwrite(bool openIt);
 void dialogCreateFolder(bool openIt);

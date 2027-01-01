@@ -430,6 +430,7 @@ void drawMenuBar() {
         }
         ImGui::Separator();
         if (ImGui::BeginMenu("Transform layer(s)")) {
+          if (ImGui::MenuItem("Zoom layer(s) by",NULL,false,one)) {dialogZoomLayers(true);}
           if (ImGui::MenuItem("Mirror horizontally",NULL,false,one)) {currentCanvas->mirrorHorizontallyLayers();}
           if (ImGui::MenuItem("Mirror vertically",NULL,false,one)) {currentCanvas->mirrorVerticallyLayers();}
           if (ImGui::MenuItem("Rotate +90 degrees",NULL,false,one)) {currentCanvas->rotate90DegreesForwardLayers();}

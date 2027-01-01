@@ -619,6 +619,9 @@
       "option here does not. But this algorithm here also takes" _N_
       "some time." _N_
     "}" _N_
+    "Zoom layer(s) by{" _N_
+      "Stretches the layer(s) by a factor." _N_
+    "}" _N_
     "Mirror horizontally{" _N_
       "Mirrors layer(s) on the x axis." _N_
     "}" _N_

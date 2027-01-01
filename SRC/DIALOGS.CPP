@@ -243,6 +243,7 @@ void dialogs() {
   dialogHoughLines(false);
   dialogLayerModes(false);
   dialogQuadtree(false);
+  dialogZoomLayers(false);
 }
 
 void drawDialogs() {
@@ -2237,11 +2238,11 @@ void dialogQuadtree(bool openIt) {
   }
   DIALOGSTART("Quadtree")
   ImGui::PushItemWidth(7*10);
-  ImGui::Text("Max luminance distance per cell"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGQUADTREEL",&maxLumaDistance);
-  ImGui::Text("Paint spheres"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGQUADTREES",&spheres);
+  ImGui::Text("Max luminance distance per cell"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGQUADTREEL",&maxLumaDistance); toolTip("The bigger the bigger the cells");
+  ImGui::Text("Paint spheres"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGQUADTREES",&spheres); toolTip("Fills the quadtree cells with circles");
   if (spheres) {
     ImGui::SameLine();
-    ImGui::Text("Inverted"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGQUADTREEIS",&invSpheres);
+    ImGui::Text("Inverted"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGQUADTREEIS",&invSpheres); toolTip("If selected the circles are light instead of dark");
   }
   if (maxLumaDistance < 0) maxLumaDistance = 0;
   if (maxLumaDistance > 1) maxLumaDistance = 1;
@@ -2253,6 +2254,39 @@ void dialogQuadtree(bool openIt) {
   } else toolTip("Do the quadtree effect");
   ImGui::SameLine();
   if (ImGui::Button("Close##DIALOGQUADTREECLOSE")) {
+    ImGui::CloseCurrentPopup();
+    shouldUpdateAll = true;
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
+void dialogZoomLayers(bool openIt) {
+  static float zoomBy = 2.f;
+  static float divisor = 1.f;
+  static bool inverse = false;
+  if (openIt) {
+  }
+  DIALOGSTART("Zoom layer(s) by")
+  ImGui::PushItemWidth(7*10);
+  ImGui::Text("Zoom factor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSF",&zoomBy); toolTip("The layer(s) get stretched in x and y by this factor");
+  ImGui::SameLine();
+  ImGui::Text("Divisor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSD",&divisor); toolTip("The zoom factor gets divided by this first (for e.g. new width calculations) (default:1.0)");
+  ImGui::Text("Inverse"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGZOOMLAYERSI",&inverse); toolTip("Uses 1/zoom instead of pure zoom");
+  if (zoomBy < 0.001f) zoomBy = 0.001f;
+  if (divisor < 0.0001f) divisor = 0.0001f;
+  ImGui::PopItemWidth();
+  if (ImGui::Button("Apply##DIALOGZOOMLAYERSAPPLY")) {
+    ImGui::CloseCurrentPopup();
+    beforeUndoPoint();
+    double k = (double)zoomBy;
+    if (divisor != 0) k /= divisor;
+    if (inverse && k != 0) k = 1.0/k;
+    currentCanvas->zoomLayersBy(k);
+    afterUndoPoint();
+    shouldUpdateAll = true;
+  } else toolTip("Apply the stretch");
+  ImGui::SameLine();
+  if (ImGui::Button("Close##DIALOGZOOMLAYERSCLOSE")) {
     ImGui::CloseCurrentPopup();
     shouldUpdateAll = true;
   } else toolTip("Just close this view");

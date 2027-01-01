@@ -642,6 +642,7 @@ public:
   void rotate90DegreesForward();
   void rotate90DegreesBackward();
   void rotateByDegrees(double degrees);
+  void zoom2d(double x, double y);
 
   void selectAll();
   void selectNone();
@@ -979,6 +980,7 @@ public:
   void mirrorVerticallyLayers();
   void rotate90DegreesForwardLayers();
   void rotate90DegreesBackwardLayers();
+  void zoomLayersBy(double zoomFactor);
   Layer *getMergedLayer(const Array<Layer*> &layers,bool pixelSelection, bool keepCanvasSize);
   void mergeDownLayers();
   void cropLayersByCanvas();

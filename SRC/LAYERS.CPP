@@ -1259,6 +1259,12 @@ void Layer::rotateByDegrees(double degrees) {
   shouldUpdateAll = true;
 }
 
+void Layer::zoom2d(double x, double y) {
+  Matrix modify; modify.scale3(Vector(x != 0 ? 1.0/x:1, y != 0 ? 1.0/y:1,1));
+  transform.transformation = modify * transform.transformation;
+  transform.update();
+}
+
 void Layer::selectAll() {
   if (locked(this,LOCK_SELECTION)) return;
   for (int i = 0; i < width * height; i++) pixelStates[i] |= PIXELSTATE_SELECTED;
@@ -4626,6 +4632,12 @@ void Canvas::rotate90DegreesBackward() {
   control.moveByPixels(this,-(c1.x-c0.x),-(c1.y-c0.y));  
 
   shouldUpdateAll = true;
+}
+
+void Canvas::zoomLayersBy(double zoomFactor) {
+  for (int i = 0; i < (int)layers.size(); i++) {
+    Layer *l = layers[i]; if (l->state.active || l->state.selected) l->zoom2d(zoomFactor,zoomFactor);
+  }
 }
 
 void Canvas::mergeDownLayers() {
