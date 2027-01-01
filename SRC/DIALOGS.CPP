@@ -242,6 +242,7 @@ void dialogs() {
   dialogPaletteTransfer(false);
   dialogHoughLines(false);
   dialogLayerModes(false);
+  dialogQuadtree(false);
 }
 
 void drawDialogs() {
@@ -2223,6 +2224,36 @@ void dialogLayerModes(bool openIt) {
       l->mode = modeBefore;
       l->state.alpha = opacityBefore;
     }
+    shouldUpdateAll = true;
+  } else toolTip("Just close this view");
+  DIALOGEND()
+}
+
+void dialogQuadtree(bool openIt) {
+  static float maxLumaDistance = 0.1f;
+  static bool spheres = true;
+  static bool invSpheres = false;
+  if (openIt) {
+  }
+  DIALOGSTART("Quadtree")
+  ImGui::PushItemWidth(7*10);
+  ImGui::Text("Max luminance distance per cell"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGQUADTREEL",&maxLumaDistance);
+  ImGui::Text("Paint spheres"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGQUADTREES",&spheres);
+  if (spheres) {
+    ImGui::SameLine();
+    ImGui::Text("Inverted"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGQUADTREEIS",&invSpheres);
+  }
+  if (maxLumaDistance < 0) maxLumaDistance = 0;
+  if (maxLumaDistance > 1) maxLumaDistance = 1;
+  ImGui::PopItemWidth();
+  if (ImGui::Button("Apply##DIALOGQUADTREEAPPLY")) {
+    ImGui::CloseCurrentPopup();
+    filterQuadtree(maxLumaDistance, spheres, invSpheres);
+    shouldUpdateAll = true;
+  } else toolTip("Do the quadtree effect");
+  ImGui::SameLine();
+  if (ImGui::Button("Close##DIALOGQUADTREECLOSE")) {
+    ImGui::CloseCurrentPopup();
     shouldUpdateAll = true;
   } else toolTip("Just close this view");
   DIALOGEND()

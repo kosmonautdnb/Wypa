@@ -5086,3 +5086,173 @@ bool filterHoughLines(float edgeThresh, float linesThresh) {
   repaintLayer(l,true);
   return true;
 }
+
+class QuadtreeCell {
+public:
+  QuadtreeCell() : x(0), y(0), width(0), height(0) {;}
+  int x,y;
+  int width,height;
+};
+
+void getCellAverage(Layer *l, bool hasSelection, const QuadtreeCell &q, float &mr, float &mg, float &mb, float &ma) {
+  float count = 0; mr = mg = mb = ma = 0;
+  for (int y = q.y; y < q.y + q.height; y++) {
+    for (int x = q.x; x < q.x + q.width; x++) {
+      if ((unsigned int)x < (unsigned int)l->width && (unsigned int)y < (unsigned int)l->height) {
+        if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
+          unsigned int col = l->pixels[x+y*l->width];
+          int r = (int)(col & 255);
+          int g = (int)((col>>8) & 255);
+          int b = (int)((col>>16) & 255);
+          int a = (int)((col>>24) & 255);
+          mr += (float)r; mg += (float)g; mb += (float)b; ma += (float)a;
+          count += 255.f;
+        }
+      }
+    }
+  }
+  if (count != 0) {mr /= count; mg /= count; mb /= count; ma /= count;}
+}
+
+bool shouldDivideCell(Layer *l, bool hasSelection, float luminanceDistance, float *lumas, const QuadtreeCell &q, float mr, float mg, float mb, float ma) {
+  UNUSED(ma);
+  float l2 = luminanceDistance*luminanceDistance;
+  for (int y = q.y; y < q.y + q.height; y++) {
+    for (int x = q.x; x < q.x + q.width; x++) {
+      if ((unsigned int)x < (unsigned int)l->width && (unsigned int)y < (unsigned int)l->height) {
+        if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
+          unsigned int col = l->pixels[x+y*l->width];
+          int r = (int)(col & 255);
+          int g = (int)((col>>8) & 255);
+          int b = (int)((col>>16) & 255);
+          //int a = (int)((col>>24) & 255);
+          float dr = mr - (float)r / 255.f;
+          float dg = mg - (float)g / 255.f;
+          float db = mb - (float)b / 255.f;
+          //float da = ma - (float)a / 255.f;
+          dr *= lumas[0]; dg *= lumas[1]; db *= lumas[2];
+          float dist = dr*dr+dg*dg+db*db;
+          if (dist > l2) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+void fillCellWith(Layer *l, bool hasSelection, float *lumas, const QuadtreeCell &q, float mr, float mg, float mb, float ma, bool spheres, bool invSpheres) {
+  if (!spheres) {
+    int r = (int)(mr * 255.f); int g = (int)(mg * 255.f); int b = (int)(mb * 255.f); int a = (int)(ma * 255.f); unsigned int col = r|(g<<8)|(b<<16)|(a<<24);
+    for (int y = q.y; y < q.y + q.height; y++) {
+      for (int x = q.x; x < q.x + q.width; x++) {
+        if ((unsigned int)x < (unsigned int)l->width && (unsigned int)y < (unsigned int)l->height) {
+          if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
+            l->pixels[x+y*l->width] = col;
+          }
+        }
+      }
+    }
+  } else {
+    float luma0 = ((float)mr*lumas[0]+(float)mg*lumas[1]+(float)mb*lumas[2])*255.f;
+    int r0 = 0, g0 = 0, b0 = 0, c0 = 0;
+    int r1 = 0, g1 = 0, b1 = 0, c1 = 0;
+    for (int y = q.y; y < q.y + q.height; y++) {
+      for (int x = q.x; x < q.x + q.width; x++) {
+        if ((unsigned int)x < (unsigned int)l->width && (unsigned int)y < (unsigned int)l->height) {
+          if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
+            unsigned int col = l->pixels[x+y*l->width];
+            int r = (int)(col & 255);
+            int g = (int)((col>>8) & 255);
+            int b = (int)((col>>16) & 255);
+            float lumaHere = (float)r*lumas[0]+(float)g*lumas[1]+(float)b*lumas[2];
+            if (lumaHere > luma0) {
+              r0 += r; g0 += g; b0 += b; c0++;
+            } else {
+              r1 += r; g1 += g; b1 += b; c1++;
+            }
+          }
+        }
+      }
+    }
+    if (c0 != 0) {r0 /= c0; g0 /= c0; b0 /= c0;}
+    if (c1 != 0) {r1 /= c1; g1 /= c1; b1 /= c1;}
+    if (c0 == 0) {r0 = r1; g0 = g1; b0 = b1;}
+    if (c1 == 0) {r1 = r0; g1 = g0; b1 = b0;}
+    if (invSpheres) {
+      int t;
+      t = r0; r0 = r1; r1 = t;
+      t = g0; g0 = g1; g1 = t;
+      t = b0; b0 = b1; b1 = t;
+    }
+    int a = (int)(ma*255.f);
+    double sub = sqrt(q.width*q.width+q.height*q.height); if (sub != 0.f) sub = 1.f/sub*2.f; // not accurate
+    {for (int y = q.y; y < q.y + q.height; y++) {
+      for (int x = q.x; x < q.x + q.width; x++) {
+        if ((unsigned int)x < (unsigned int)l->width && (unsigned int)y < (unsigned int)l->height) {
+          if ((!hasSelection)||(l->pixelStates[x+y*l->width] & PIXELSTATE_SELECTED)) {
+            float dx = (float)x+0.5f - (float)(q.x + (float)q.width*0.5f);
+            float dy = (float)y+0.5f - (float)(q.y + (float)q.height*0.5f);
+            dx /= (float)(q.width * 0.5f);
+            dy /= (float)(q.height * 0.5f);
+            float d = (float)sqrt(dx*dx+dy*dy);
+            float f = 0; if (d < 1.f) {
+              if (d < 1.f - sub || sub == 0) 
+                f = 1.f;
+              else {
+                f = 1.f-(d - (1.f-sub))/sub;
+                if (f < 0.f) f = 0.f;
+                if (f > 1.f) f = 1.f;
+              }
+            }
+            int r = (int)((r1-r0)*f+r0);
+            int g = (int)((g1-g0)*f+g0);
+            int b = (int)((b1-b0)*f+b0);
+            l->pixels[x+y*l->width] = r|(g<<8)|(b<<16)|(a<<24);
+          }
+        }
+      }
+    }}
+  }
+}
+
+bool filterQuadtree(float luminanceDistance, bool spheres, bool invSpheres) {
+  Layer *l = currentCanvas->getActiveLayer();
+  if (l == NULL) return false;
+  if (l->width <= 0 || l->height <= 0) return false;
+  if (locked(l,LOCK_ANY)) return false;
+  initStatusBar();
+  beforeUndoPoint();
+  beforePaintOnAlpha(l);
+  bool hasSelection = l->hasSelection();
+
+  Array<QuadtreeCell> stack;
+  QuadtreeCell root; root.width = l->width > l->height ? l->width : l->height; root.height = root.width; root.x = 0; root.y = 0;
+  stack.push_back(root);
+  float *lumas = luminanceValues;
+  int count = 0;
+
+  while(!stack.empty()) {
+    if ((count != 0) && ((count % 50000)==0)) UPDATESTATUSBARWITHBREAK(revertToBeforeUndoPoint());
+    QuadtreeCell q = stack.back(); stack.pop_back();
+    float mr=0, mg=0, mb=0, ma=0; getCellAverage(l,hasSelection,q,mr,mg,mb,ma);
+    bool divideIt = shouldDivideCell(l, hasSelection, luminanceDistance, lumas, q, mr, mg, mb, ma);
+    if (!divideIt) {
+      fillCellWith(l,hasSelection,lumas,q,mr,mg,mb,ma, spheres, invSpheres);
+    } else {
+      int x0 = q.x; int y0 = q.y; int sx = q.width; int sy = q.height; int sx0 = sx/2, sy0 = sy/2, sx1 = sx/2, sy1 = sy/2; 
+      if (sx & 1) sx0++;
+      if (sy & 1) sy0++;
+      q.x = x0; q.y = y0; q.width = sx0; q.height = sy0; if (q.width>0 && q.height>0) stack.push_back(q);
+      q.x = x0+sx0; q.y = y0; q.width = sx1; q.height = sy0; if (q.width>0 && q.height>0) stack.push_back(q);
+      q.x = x0; q.y = y0+sy0; q.width = sx0; q.height = sy1; if (q.width>0 && q.height>0) stack.push_back(q);
+      q.x = x0+sx0; q.y = y0+sy0; q.width = sx1; q.height = sy1; if (q.width>0 && q.height>0) stack.push_back(q);
+    }
+    count++;
+  }
+
+  afterPaintOnAlpha(l);
+  updatedPixels(l);
+  afterUndoPoint();
+  repaintLayer(l,true);
+  return true;
+}

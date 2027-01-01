@@ -670,6 +670,7 @@ void drawMenuBar() {
           if (ImGui::MenuItem("Medianize",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogMedianize(true);}
           if (ImGui::MenuItem("Line shading",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogHatcherize(true);}
           if (ImGui::MenuItem("Emboss",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogEmboss(true);}
+          if (ImGui::MenuItem("Quadtree",NULL,false,count==1&&(currentCanvas->getActiveLayer()!=NULL))) {dialogQuadtree(true);}
           ImGui::EndMenu();
         }
         ImGui::EndMenu();

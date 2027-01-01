@@ -1008,6 +1008,11 @@
       "" _N_
       "This filter also works with selections on layers." _N_
     "}" _N_
+    "Quadtree{" _N_
+      "Somehow uses quadratics to distinguish light from dark." _N_
+      "" _N_
+      "This filter also works with selections on layers." _N_
+    "}" _N_
     "Color keying{" _N_
       "This maybe used to make a certain color transparent." _N_
       "There is a simple version for red,green or blue." _N_
