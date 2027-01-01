@@ -1265,6 +1265,14 @@ void Layer::zoom2d(double x, double y) {
   transform.update();
 }
 
+void Layer::getZoomedSize(double &w, double &h) {
+  Matrix m = transform.transformation;
+  double sx = length(m.getRow(0)); double sy = length(m.getRow(1));
+  if (sx != 0) sx = 1.0 / sx;
+  if (sy != 0) sy = 1.0 / sy;
+  w = sx * width; h = sy * height;
+}
+
 void Layer::selectAll() {
   if (locked(this,LOCK_SELECTION)) return;
   for (int i = 0; i < width * height; i++) pixelStates[i] |= PIXELSTATE_SELECTED;

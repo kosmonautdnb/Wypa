@@ -2264,9 +2264,20 @@ void dialogZoomLayers(bool openIt) {
   static float zoomBy = 2.f;
   static float divisor = 1.f;
   static bool inverse = false;
+  static double w = 0, h = 0;
   if (openIt) {
+    w = 0; h = 0;
+    Layer *layer = NULL; int count = 0;
+    for (int i = 0; i < (int)currentCanvas->layers.size(); i++) {
+      Layer *l = currentCanvas->layers[i]; if (l->state.active || l->state.selected) { layer = l; count++; }
+    }
+    if (count == 1) layer->getZoomedSize(w,h);
   }
   DIALOGSTART("Zoom layer(s) by")
+  if (w != 0 && h != 0) {
+    ImGui::Text("Layer width[%0.2f] height[%0.2f]", (float)w, (float)h);
+    ImGui::Separator();
+  }
   ImGui::PushItemWidth(7*10);
   ImGui::Text("Zoom factor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSF",&zoomBy); toolTip("The layer(s) get stretched in x and y by this factor");
   ImGui::SameLine();

@@ -643,6 +643,7 @@ public:
   void rotate90DegreesBackward();
   void rotateByDegrees(double degrees);
   void zoom2d(double x, double y);
+  void getZoomedSize(double &w, double &h);
 
   void selectAll();
   void selectNone();
