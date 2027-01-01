@@ -4642,9 +4642,9 @@ void Canvas::rotate90DegreesBackward() {
   shouldUpdateAll = true;
 }
 
-void Canvas::zoomLayersBy(double zoomFactor) {
+void Canvas::zoomLayersBy(double zoomFactorX, double zoomFactorY) {
   for (int i = 0; i < (int)layers.size(); i++) {
-    Layer *l = layers[i]; if (l->state.active || l->state.selected) l->zoom2d(zoomFactor,zoomFactor);
+    Layer *l = layers[i]; if (l->state.active || l->state.selected) l->zoom2d(zoomFactorX,zoomFactorY);
   }
 }
 

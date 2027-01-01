@@ -2261,8 +2261,10 @@ void dialogQuadtree(bool openIt) {
 }
 
 void dialogZoomLayers(bool openIt) {
-  static float zoomBy = 2.f;
-  static float divisor = 1.f;
+  static float zoomByX = 2.f;
+  static float zoomByY = 2.f;
+  static float divisorX = 1.f;
+  static float divisorY = 1.f;
   static bool inverse = false;
   static double w = 0, h = 0;
   if (openIt) {
@@ -2279,20 +2281,27 @@ void dialogZoomLayers(bool openIt) {
     ImGui::Separator();
   }
   ImGui::PushItemWidth(7*10);
-  ImGui::Text("Zoom factor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSF",&zoomBy); toolTip("The layer(s) get stretched in x and y by this factor");
+  ImGui::Text("X Zoom factor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSFX",&zoomByX); toolTip("The layer(s) get stretched in x by this factor");
   ImGui::SameLine();
-  ImGui::Text("Divisor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSD",&divisor); toolTip("The zoom factor gets divided by this first (for e.g. new width calculations) (default:1.0)");
+  ImGui::Text("X Divisor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSDX",&divisorX); toolTip("The zoom factor gets divided by this first (for e.g. new width calculations) (default:1.0)");
+  ImGui::Text("Y Zoom factor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSFY",&zoomByY); toolTip("The layer(s) get stretched in y by this factor");
+  ImGui::SameLine();
+  ImGui::Text("Y Divisor"); ImGui::SameLine(); ImGui::InputFloat("##DIALOGZOOMLAYERSDY",&divisorY); toolTip("The zoom factor gets divided by this first (for e.g. new width calculations) (default:1.0)");
   ImGui::Text("Inverse"); ImGui::SameLine(); ImGui::Checkbox("##DIALOGZOOMLAYERSI",&inverse); toolTip("Uses 1/zoom instead of pure zoom");
-  if (zoomBy < 0.001f) zoomBy = 0.001f;
-  if (divisor < 0.0001f) divisor = 0.0001f;
+  if (zoomByX < 0.001f) zoomByX = 0.001f;
+  if (zoomByY < 0.001f) zoomByY = 0.001f;
+  if (divisorX < 0.0001f) divisorX = 0.0001f;
+  if (divisorY < 0.0001f) divisorY = 0.0001f;
   ImGui::PopItemWidth();
   if (ImGui::Button("Apply##DIALOGZOOMLAYERSAPPLY")) {
     ImGui::CloseCurrentPopup();
     beforeUndoPoint();
-    double k = (double)zoomBy;
-    if (divisor != 0) k /= divisor;
-    if (inverse && k != 0) k = 1.0/k;
-    currentCanvas->zoomLayersBy(k);
+    double kx = (double)zoomByX; double ky = (double)zoomByY;
+    if (divisorX != 0) kx /= divisorX;
+    if (divisorY != 0) ky /= divisorY;
+    if (inverse && kx != 0) kx = 1.0/kx;
+    if (inverse && ky != 0) ky = 1.0/ky;
+    currentCanvas->zoomLayersBy(kx,ky);
     afterUndoPoint();
     shouldUpdateAll = true;
   } else toolTip("Apply the stretch");
