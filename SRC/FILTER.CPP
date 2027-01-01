@@ -5240,8 +5240,8 @@ bool filterQuadtree(float luminanceDistance, bool spheres, bool invSpheres) {
       fillCellWith(l,hasSelection,lumas,q,mr,mg,mb,ma, spheres, invSpheres);
     } else {
       int x0 = q.x; int y0 = q.y; int sx = q.width; int sy = q.height; int sx0 = sx/2, sy0 = sy/2, sx1 = sx/2, sy1 = sy/2; 
-      if (sx & 1) sx0++;
-      if (sy & 1) sy0++;
+      if (sx > 1 && (sx & 1)) sx0++;
+      if (sy > 1 && (sy & 1)) sy0++;
       q.x = x0; q.y = y0; q.width = sx0; q.height = sy0; if (q.width>0 && q.height>0) stack.push_back(q);
       q.x = x0+sx0; q.y = y0; q.width = sx1; q.height = sy0; if (q.width>0 && q.height>0) stack.push_back(q);
       q.x = x0; q.y = y0+sy0; q.width = sx0; q.height = sy1; if (q.width>0 && q.height>0) stack.push_back(q);
