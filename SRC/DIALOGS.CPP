@@ -49,6 +49,7 @@ bool dialogNoMove = false;
 #define DIALOGKEYSHERE() {if (keyboardFocusNew>0) {keyboardFocusNew--;ImGui::SetKeyboardFocusHere();}}
 
 bool roundButton(const char *name, bool enabled);
+void flashCurrentLayers();
 
 unsigned int previewTexture = 0;
 const unsigned int previewWidth = 64;
@@ -2302,6 +2303,7 @@ void dialogZoomLayers(bool openIt) {
     if (inverse && kx != 0) kx = 1.0/kx;
     if (inverse && ky != 0) ky = 1.0/ky;
     currentCanvas->zoomLayersBy(kx,ky);
+    flashCurrentLayers();
     afterUndoPoint();
     shouldUpdateAll = true;
   } else toolTip("Apply the stretch");
