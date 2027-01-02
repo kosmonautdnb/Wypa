@@ -2704,7 +2704,7 @@ void useToolPainting() {
   paintToolLayer = activeLayer;
   if (paintToolLayer != NULL && paintToolLayer->width * paintToolLayer->height==0) return;
 
-  if (paintToolLayer != NULL && ((!paintingOn)||(outlineAlways)) && toolOutline && isPaintAreaActive()) {
+  if (paintToolLayer != NULL && ((!paintingOn)||(outlineAlways)||(tool2==TOOL_ERASER)) && toolOutline && isPaintAreaActive()) {
     Matrix m2 = inverse2(paintToolLayer->transform.transformation);
     double cx = mouseX, cy = mouseY; currentCanvas->getCanvasPos(cx,cy,cx,cy);
     double px = cx, py = cy; currentCanvas->getLayerPosFromCanvasPos(paintToolLayer,px,py,px,py);
